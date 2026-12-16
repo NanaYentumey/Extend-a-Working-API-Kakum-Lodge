@@ -27,6 +27,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class BookingHistoryService {
 
+    /**
+     * Front-desk bookings have no length limit, but a quote holds one charge per night. Stays
+     * longer than this are recorded without a price, so one booking cannot fill memory.
+     */
+    static final int LONGEST_PRICED_STAY_NIGHTS = 366;
+
     private final BookingHistoryRepository history;
     private final BookingRepository bookings;
     private final CabinRepository cabins;
@@ -120,6 +126,9 @@ public class BookingHistoryService {
     }
 
     private PriceQuote quoteFor(Booking booking) {
+        if (StayPeriod.of(booking).nights() > LONGEST_PRICED_STAY_NIGHTS) {
+            return null;
+        }
         return cabins.findById(booking.getCabinId())
                 .map(cabin -> pricing.quote(cabin, StayPeriod.of(booking)))
                 .orElse(null);

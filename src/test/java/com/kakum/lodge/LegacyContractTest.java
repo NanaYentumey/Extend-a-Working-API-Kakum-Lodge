@@ -87,6 +87,14 @@ class LegacyContractTest {
     }
 
     @Test
+    void postStillAcceptsAStayOfAnyLength() throws Exception {
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+                        .content(OVERLAPPING_BOOKING.replace("2026-12-21", "2027-01-01")
+                                .replace("2026-12-22", "9999-12-31")))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void fetchingACabinStillReturnsIt() throws Exception {
         mockMvc.perform(get("/api/cabins/2"))
                 .andExpect(status().isOk())

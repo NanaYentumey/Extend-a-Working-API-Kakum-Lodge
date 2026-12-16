@@ -67,7 +67,8 @@ public class CabinBookingController {
                     schema = @Schema(implementation = BookingConfirmationResponse.class)))
     @ApiResponse(responseCode = "400",
             description = "Invalid input; fields names each problem. Covers missing or invalid"
-                    + " fields, check-out not after check-in, check-in before today, more guests"
+                    + " fields, check-out not after check-in, check-in before today, a stay"
+                    + " longer than " + CabinBookingService.MAX_NIGHTS + " nights, more guests"
                     + " than the cabin sleeps, an unreadable body or date, and a missing,"
                     + " blank or over-long Idempotency-Key.",
             content = @Content(mediaType = ApiDocs.JSON,

@@ -152,7 +152,7 @@ Two independent things therefore protect against duplicates: the key makes a ret
 - **`201` again on a retry, not `200`:** the client that retries never saw the first response. Replaying it gives that client exactly the answer it missed, so the app needs one success path, not two. This is the behaviour described by the IETF `Idempotency-Key` draft and used by payment APIs such as Stripe. `Idempotent-Replayed: true` lets anyone who cares tell a replay from a fresh create.
 - **`400 Bad Request`:** the request is wrong on its own terms, and the client must change it before trying again. This covers:
   - missing or invalid fields;
-  - a check-out that isn't after check-in, or a check-in in the past;
+  - a check-out that isn't after check-in, a check-in in the past, or a stay longer than 30 nights;
   - more guests than the cabin sleeps;
   - a missing or blank key;
   - an unreadable date.
@@ -167,6 +167,7 @@ Two independent things therefore protect against duplicates: the key makes a ret
 
 - **Overlap.** Two stays overlap when each starts before the other ends: `a.checkIn < b.checkOut && b.checkIn < a.checkOut`. Checking out on the day the next guest checks in is allowed. Every active booking for the cabin counts, including those made at the front desk.
 - **Dates.** `checkOut` must be after `checkIn`. `checkIn` may be today or later, where "today" is taken in the lodge's time zone (`Africa/Accra`) from an injected `Clock`, so tests are repeatable.
+- **Length.** A guest can book at most 30 nights; a longer stay gets `400` on `checkOut` and is arranged with the front desk. The limit is an assumption to confirm with the manager. It also bounds the size of every quote, response and history event, because a quote holds one charge per night.
 - **Capacity.** `guests` must be between 1 and the cabin's `sleeps`.
 - **Price.** The server always calculates the price; the client never sends it.
 
@@ -194,6 +195,7 @@ The lodge will soon charge a nightly rate that depends on the dates. The design 
 - **The history repository can only append and read.** It has no update or delete method, so no code path can rewrite the past.
 - **A guest cancellation records why and when.** It removes the booking from the active list, so the dates become free and the front desk no longer sees it, and appends a `CANCELLED` event with the reason and time. `GET /api/bookings/{id}` then returns `404`, exactly as it does after a delete today.
 - **A front-desk change keeps the agreed price.** A change to a guest's name or phone through `PUT /api/bookings/{id}` keeps the original price. A new quote is calculated only when the cabin or dates change.
+- **Very long front-desk stays are recorded without a price.** The existing endpoints accept a stay of any length and must keep doing so. Pricing a stay to the year 9999 night by night would keep millions of charges for one booking, so a stay longer than a year (366 nights) is recorded with its full snapshot but no price.
 
 ## 10. Improvement beyond the brief: guest cancellation
 

@@ -84,6 +84,26 @@ class BookingHistoryServiceTest {
         assertNull(service.historyOf(7L).getFirst().price());
     }
 
+    @Test
+    void recordsNoPriceForAFrontDeskStayLongerThanAYear() {
+        Booking tenYears = new Booking(8L, 1L, LocalDate.parse("2027-01-01"),
+                LocalDate.parse("2037-01-01"), 1, "Kofi Boateng", "0207654321");
+
+        service.recordCreated(tenYears);
+
+        assertNull(service.historyOf(8L).getFirst().price());
+    }
+
+    @Test
+    void pricesAFrontDeskStayOfExactlyAYear() {
+        Booking oneYear = new Booking(8L, 1L, LocalDate.parse("2028-01-01"),
+                LocalDate.parse("2029-01-01"), 1, "Kofi Boateng", "0207654321");
+
+        service.recordCreated(oneYear);
+
+        assertEquals(366, service.historyOf(8L).getFirst().price().nightlyCharges().size());
+    }
+
     private BigDecimal latestTotal() {
         List<BookingHistoryEntryResponse> entries = service.historyOf(7L);
         return entries.getLast().price().total();
