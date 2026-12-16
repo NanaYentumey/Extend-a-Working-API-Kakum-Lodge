@@ -1,0 +1,18 @@
+# Store text with LF line endings in the repository and check it out with LF everywhere.
+* text=auto eol=lf
+
+# Windows-only scripts need CRLF.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary files: never normalise or diff as text.
+*.jar   binary
+*.png   binary
+*.jpg   binary
+*.pdf   binary
+*.zip   binary
+
+# Generated from the running application: collapsed in GitHub diffs.
+docs/openapi.json         linguist-generated=true
+docs/openapi-before.json  linguist-generated=true
