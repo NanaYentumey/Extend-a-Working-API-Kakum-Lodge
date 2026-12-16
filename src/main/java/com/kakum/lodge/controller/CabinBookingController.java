@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -62,7 +63,7 @@ public class CabinBookingController {
                         description = "Present, with the value true, only on a replay",
                         schema = @Schema(type = "string", allowableValues = "true"))
             },
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = BookingConfirmationResponse.class)))
     @ApiResponse(responseCode = "400",
             description = "Invalid input; fields names each problem. Covers missing or invalid"
@@ -70,7 +71,7 @@ public class CabinBookingController {
                     + " longer than " + BookingRules.MAX_NIGHTS + " nights, more guests"
                     + " than the cabin sleeps, an unreadable body or date, a cabin id that is"
                     + " not a number, and a missing, blank or over-long Idempotency-Key.",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = {
                         @ExampleObject(name = "Invalid fields", value = ApiDocs.INVALID_FIELDS),
@@ -79,19 +80,19 @@ public class CabinBookingController {
                         @ExampleObject(name = "Missing key", value = ApiDocs.MISSING_KEY)
                     }))
     @ApiResponse(responseCode = "404", description = "No cabin with this id",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.CABIN_NOT_FOUND)))
     @ApiResponse(responseCode = "409",
             description = "Some of the nights are already booked; the message gives the dates"
                     + " taken, never who holds them. Choose other dates.",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.DATES_TAKEN)))
     @ApiResponse(responseCode = "422",
             description = "This Idempotency-Key was already used for a different request."
                     + " Nothing was booked; send a new key for a new booking.",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.KEY_REUSED)))
     @PostMapping

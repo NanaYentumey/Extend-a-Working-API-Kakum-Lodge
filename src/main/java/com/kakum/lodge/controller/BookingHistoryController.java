@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,15 +38,16 @@ public class BookingHistoryController {
                     + " booking is cancelled or deleted. A seeded booking that has not changed"
                     + " since startup has an empty history.")
     @ApiResponse(responseCode = "200", description = "The booking's events, oldest first",
-            content = @Content(mediaType = ApiDocs.JSON, array = @ArraySchema(
-                    schema = @Schema(implementation = BookingHistoryEntryResponse.class))))
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    array = @ArraySchema(
+                            schema = @Schema(implementation = BookingHistoryEntryResponse.class))))
     @ApiResponse(responseCode = "400", description = "The booking id is not a number",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.ID_NOT_A_NUMBER)))
     @ApiResponse(responseCode = "404",
             description = "No booking with this id is active or has ever been recorded",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.BOOKING_NOT_FOUND)))
     @GetMapping

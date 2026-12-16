@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -48,26 +49,26 @@ public class CancellationController {
             headers = @Header(name = "Location",
                     description = "This cancellation's URI",
                     schema = @Schema(type = "string", format = "uri")),
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = CancellationResponse.class)))
     @ApiResponse(responseCode = "200",
             description = "Already cancelled by an identical earlier request; nothing changed",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = CancellationResponse.class)))
     @ApiResponse(responseCode = "400",
             description = "Missing or blank reason, an unreadable body, or a booking id that is"
                     + " not a number",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404",
             description = "No active or cancelled booking with this id",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.BOOKING_NOT_FOUND)))
     @ApiResponse(responseCode = "409",
             description = "The stay has already started, or the booking was already cancelled"
                     + " for a different reason",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = {
                         @ExampleObject(name = "Stay started", value = ApiDocs.STAY_STARTED),
@@ -87,14 +88,14 @@ public class CancellationController {
     /** Returns the booking's cancellation. */
     @Operation(summary = "Read a booking's cancellation")
     @ApiResponse(responseCode = "200", description = "The cancellation",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = CancellationResponse.class)))
     @ApiResponse(responseCode = "400", description = "The booking id is not a number",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.ID_NOT_A_NUMBER)))
     @ApiResponse(responseCode = "404", description = "The booking has not been cancelled",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class)))
     @GetMapping
     public CancellationResponse get(@PathVariable Long bookingId) {

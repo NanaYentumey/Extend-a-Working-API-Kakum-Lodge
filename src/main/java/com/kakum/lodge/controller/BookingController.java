@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -31,11 +32,11 @@ public class BookingController {
     }
 
     @ApiResponse(responseCode = "200", description = "The booking",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = BookingResponse.class)))
     @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_ID_NOT_A_NUMBER)
     @ApiResponse(responseCode = "404", description = "No booking with this id",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.BOOKING_NOT_FOUND)))
     @GetMapping("/{id}")
@@ -44,10 +45,10 @@ public class BookingController {
     @ApiResponse(responseCode = "201", description = "Booked",
             headers = @Header(name = "Location", description = "The new booking's URI",
                     schema = @Schema(type = "string", format = "uri")),
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = BookingResponse.class)))
     @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_BAD_REQUEST,
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = {
                         @ExampleObject(name = "Invalid fields", value = ApiDocs.INVALID_FIELDS),
@@ -55,7 +56,7 @@ public class BookingController {
                                 value = ApiDocs.CHECK_OUT_NOT_AFTER_CHECK_IN)
                     }))
     @ApiResponse(responseCode = "404", description = "No cabin with the requested cabinId",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class),
                     examples = @ExampleObject(value = ApiDocs.CABIN_NOT_FOUND)))
     @PostMapping
@@ -67,13 +68,13 @@ public class BookingController {
     }
 
     @ApiResponse(responseCode = "200", description = "Changed",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = BookingResponse.class)))
     @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_BAD_REQUEST,
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404", description = "No booking with this id, or no such cabin",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class)))
     @PutMapping("/{id}")
     public BookingResponse update(@PathVariable Long id, @Valid @RequestBody BookingRequest request) {
@@ -83,7 +84,7 @@ public class BookingController {
     @ApiResponse(responseCode = "204", description = "Deleted")
     @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_ID_NOT_A_NUMBER)
     @ApiResponse(responseCode = "404", description = "No booking with this id",
-            content = @Content(mediaType = ApiDocs.JSON,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = ApiError.class)))
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {

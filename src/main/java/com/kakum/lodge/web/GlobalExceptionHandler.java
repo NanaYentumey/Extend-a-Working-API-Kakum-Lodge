@@ -26,6 +26,9 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /** The message of every 400 that lists the problem fields. */
+    private static final String INVALID_REQUEST = "Invalid request";
+
     public record ApiError(Instant timestamp, int status, String error, String message, Map<String, String> fields) {}
 
     @ExceptionHandler(NotFoundException.class)
@@ -42,18 +45,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> invalid(MethodArgumentNotValidException ex) {
         Map<String, String> fields = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(f -> fields.put(f.getField(), f.getDefaultMessage()));
-        return build(HttpStatus.BAD_REQUEST, "Invalid request", fields);
+        return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST, fields);
     }
 
     @ExceptionHandler(BookingRuleViolationException.class)
     public ResponseEntity<ApiError> ruleViolated(BookingRuleViolationException ex) {
-        return build(HttpStatus.BAD_REQUEST, "Invalid request",
+        return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST,
                 Map.of(ex.getField(), ex.getMessage()));
     }
 
     @ExceptionHandler(InvalidIdempotencyKeyException.class)
     public ResponseEntity<ApiError> invalidIdempotencyKey(InvalidIdempotencyKeyException ex) {
-        return build(HttpStatus.BAD_REQUEST, "Invalid request",
+        return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST,
                 Map.of(IdempotencyHeaders.IDEMPOTENCY_KEY, ex.getMessage()));
     }
 
@@ -84,7 +87,7 @@ public class GlobalExceptionHandler {
         if (!isGuestEndpoint(handler)) {
             throw ex;
         }
-        return build(HttpStatus.BAD_REQUEST, "Invalid request", unreadableFields(ex));
+        return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST, unreadableFields(ex));
     }
 
     /**
@@ -97,7 +100,7 @@ public class GlobalExceptionHandler {
         if (!isGuestEndpoint(handler)) {
             throw ex;
         }
-        return build(HttpStatus.BAD_REQUEST, "Invalid request",
+        return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST,
                 Map.of(ex.getName(), "must be a number"));
     }
 
