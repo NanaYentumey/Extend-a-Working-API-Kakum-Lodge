@@ -4,6 +4,16 @@ import com.kakum.lodge.dto.BookingConfirmationResponse;
 import com.kakum.lodge.dto.BookingOutcome;
 import com.kakum.lodge.dto.CabinBookingRequest;
 import com.kakum.lodge.service.CabinBookingService;
+import com.kakum.lodge.web.GlobalExceptionHandler.ApiError;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /** Lets a guest book a cabin, safely, over an unreliable connection. */
+@Tag(name = "Guest booking", description = "Book a cabin safely over an unreliable connection")
 @RestController
 @RequestMapping("/api/cabins/{cabinId}/bookings")
 public class CabinBookingController {
@@ -36,9 +47,61 @@ public class CabinBookingController {
      * Books the cabin and returns 201 with the booking's canonical location. A retry with the same
      * key and body returns the same 201, marked with {@value #REPLAYED_HEADER}.
      */
+    @Operation(summary = "Book a cabin for a range of nights",
+            description = "Books the nights from checkIn up to, but not including, checkOut."
+                    + " The price is calculated by the server, one charge per night."
+                    + " Send a new Idempotency-Key (for example a UUID) for each booking attempt"
+                    + " and the same key when retrying it: a retry with the same key and body"
+                    + " creates nothing and returns the original 201, marked"
+                    + " Idempotent-Replayed: true.")
+    @ApiResponse(responseCode = "201",
+            description = "Booked; or, for a retry, the original booking replayed",
+            headers = {
+                @Header(name = "Location", description = "The booking's URI, /api/bookings/{id}",
+                        schema = @Schema(type = "string", format = "uri")),
+                @Header(name = REPLAYED_HEADER,
+                        description = "Present, with the value true, only on a replay",
+                        schema = @Schema(type = "string", allowableValues = "true"))
+            },
+            content = @Content(mediaType = ApiDocs.JSON,
+                    schema = @Schema(implementation = BookingConfirmationResponse.class)))
+    @ApiResponse(responseCode = "400",
+            description = "Invalid input; fields names each problem. Covers missing or invalid"
+                    + " fields, check-out not after check-in, check-in before today, more guests"
+                    + " than the cabin sleeps, an unreadable body or date, and a missing,"
+                    + " blank or over-long Idempotency-Key.",
+            content = @Content(mediaType = ApiDocs.JSON,
+                    schema = @Schema(implementation = ApiError.class),
+                    examples = {
+                        @ExampleObject(name = "Invalid fields", value = ApiDocs.INVALID_FIELDS),
+                        @ExampleObject(name = "Too many guests", value = ApiDocs.TOO_MANY_GUESTS),
+                        @ExampleObject(name = "Unreadable date", value = ApiDocs.UNREADABLE_DATE),
+                        @ExampleObject(name = "Missing key", value = ApiDocs.MISSING_KEY)
+                    }))
+    @ApiResponse(responseCode = "404", description = "No cabin with this id",
+            content = @Content(mediaType = ApiDocs.JSON,
+                    schema = @Schema(implementation = ApiError.class),
+                    examples = @ExampleObject(value = ApiDocs.CABIN_NOT_FOUND)))
+    @ApiResponse(responseCode = "409",
+            description = "Some of the nights are already booked; the message gives the dates"
+                    + " taken, never who holds them. Choose other dates.",
+            content = @Content(mediaType = ApiDocs.JSON,
+                    schema = @Schema(implementation = ApiError.class),
+                    examples = @ExampleObject(value = ApiDocs.DATES_TAKEN)))
+    @ApiResponse(responseCode = "422",
+            description = "This Idempotency-Key was already used for a different request."
+                    + " Nothing was booked; send a new key for a new booking.",
+            content = @Content(mediaType = ApiDocs.JSON,
+                    schema = @Schema(implementation = ApiError.class),
+                    examples = @ExampleObject(value = ApiDocs.KEY_REUSED)))
     @PostMapping
     public ResponseEntity<BookingConfirmationResponse> book(
-            @PathVariable Long cabinId,
+            @Parameter(description = "The cabin to book") @PathVariable Long cabinId,
+            @Parameter(name = IDEMPOTENCY_KEY_HEADER, in = ParameterIn.HEADER, required = true,
+                    description = "Your name for this booking attempt: new for each attempt,"
+                            + " the same when retrying it. 1 to 255 characters.",
+                    schema = @Schema(type = "string", maxLength = 255,
+                            example = "6f1d2c1e-7b0a-4a39-9a51-3c2b8f0e4d11"))
             @RequestHeader(name = IDEMPOTENCY_KEY_HEADER, required = false) String idempotencyKey,
             @Valid @RequestBody CabinBookingRequest request) {
         BookingOutcome outcome = service.book(cabinId, idempotencyKey, request);
