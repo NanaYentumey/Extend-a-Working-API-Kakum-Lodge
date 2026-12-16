@@ -178,6 +178,14 @@ class CabinBookingApiTest {
     }
 
     @Test
+    void reportsOnlyTheMissingFieldWhenCheckOutIsAbsent() throws Exception {
+        book(1, KEY, BOOKING.replace("\"checkOut\":\"2027-01-11\",", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.length()").value(1))
+                .andExpect(jsonPath("$.fields.checkOut").value("must not be null"));
+    }
+
+    @Test
     void rejectsACheckOutThatIsNotAfterCheckIn() throws Exception {
         book(1, KEY, BOOKING.replace("2027-01-11", "2027-01-08"))
                 .andExpect(status().isBadRequest())
