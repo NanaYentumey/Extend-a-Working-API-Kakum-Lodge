@@ -38,6 +38,7 @@ public class BookingHistoryService {
     private final Clock clock;
     private final BookingResponseMapper mapper;
 
+    /** Creates the service; every collaborator is injected by Spring. */
     public BookingHistoryService(BookingHistoryRepository events, BookingRepository bookings,
             CabinRepository cabins, PricingPolicy pricing, Clock clock,
             BookingResponseMapper mapper) {

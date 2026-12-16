@@ -39,6 +39,7 @@ public class CabinBookingController {
 
     private final CabinBookingService service;
 
+    /** Creates the controller around the service that books cabins for guests. */
     public CabinBookingController(CabinBookingService service) {
         this.service = service;
     }
