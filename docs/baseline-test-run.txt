@@ -1,0 +1,308 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24910 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] -----------------< com.amalitech.training:cabins-api >------------------
+[INFO] Building cabins-api 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ cabins-api ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ cabins-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ cabins-api ---
+[INFO] skip non existing resourceDirectory <project-dir>\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ cabins-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ cabins-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.kakum.lodge.BookingApiTest
+13:13:15.051 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.kakum.lodge.BookingApiTest]: BookingApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:13:15.190 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.kakum.lodge.LodgeApiApplication for test class com.kakum.lodge.BookingApiTest
+13:13:15.291 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.kakum.lodge.BookingApiTest]: BookingApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:13:15.294 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.kakum.lodge.LodgeApiApplication for test class com.kakum.lodge.BookingApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:15.701Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:15.705Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:17.986Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:17.987Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:17.989Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T13:13:18.028Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 2.668 seconds (process running for 4.039)
+2026-12-16T13:13:18.037Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:18.038Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (<home>\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:19.196Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:19.197Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:19.525Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:19.526Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:19.528Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-16T13:13:19.535Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 0.37 seconds (process running for 5.544)
+2026-12-16T13:13:19.536Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:19.536Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:19.604Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:19.604Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:19.932Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:19.932Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:19.933Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T13:13:19.941Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 0.354 seconds (process running for 5.951)
+2026-12-16T13:13:19.941Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:19.942Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:20.011Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:20.012Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:20.289Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:20.289Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:20.291Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-16T13:13:20.297Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 0.314 seconds (process running for 6.307)
+2026-12-16T13:13:20.297Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:20.297Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:20.335Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:20.335Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:20.585Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:20.585Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:20.586Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T13:13:20.591Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 0.276 seconds (process running for 6.601)
+2026-12-16T13:13:20.591Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:20.591Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:20.623Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:20.623Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:20.879Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:20.880Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:20.882Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-16T13:13:21.064Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 0.454 seconds (process running for 7.075)
+2026-12-16T13:13:21.067Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:21.067Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:21.440Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:21.440Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:23.490Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:23.490Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:23.551Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 61 ms
+2026-12-16T13:13:23.634Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 2.259 seconds (process running for 9.644)
+2026-12-16T13:13:23.639Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:23.639Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:23.726Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:23.728Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:24.713Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:24.713Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:24.714Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T13:13:24.723Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 1.024 seconds (process running for 10.734)
+2026-12-16T13:13:24.724Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:24.724Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:24.791Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Starting BookingApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:24.791Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:25.465Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:25.465Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:25.466Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T13:13:25.477Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.BookingApiTest           : Started BookingApiTest in 0.742 seconds (process running for 11.487)
+2026-12-16T13:13:25.477Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:25.477Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.74 s -- in com.kakum.lodge.BookingApiTest
+[INFO] Running com.kakum.lodge.CabinApiTest
+2026-12-16T13:13:25.526Z  INFO 26780 --- [cabins-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.kakum.lodge.CabinApiTest]: CabinApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T13:13:25.528Z  INFO 26780 --- [cabins-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.kakum.lodge.LodgeApiApplication for test class com.kakum.lodge.CabinApiTest
+2026-12-16T13:13:25.529Z  INFO 26780 --- [cabins-api] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.kakum.lodge.CabinApiTest]: CabinApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-16T13:13:25.531Z  INFO 26780 --- [cabins-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.kakum.lodge.LodgeApiApplication for test class com.kakum.lodge.CabinApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:25.658Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Starting CabinApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:25.659Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:26.052Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:26.053Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:26.054Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T13:13:26.059Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Started CabinApiTest in 0.525 seconds (process running for 12.069)
+2026-12-16T13:13:26.059Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:26.059Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:26.093Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Starting CabinApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:26.094Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:26.521Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:26.521Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:26.522Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-16T13:13:26.532Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Started CabinApiTest in 0.456 seconds (process running for 12.543)
+2026-12-16T13:13:26.533Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:26.534Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:26.585Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Starting CabinApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:26.585Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:27.009Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:27.009Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:27.016Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 7 ms
+2026-12-16T13:13:27.026Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Started CabinApiTest in 0.469 seconds (process running for 13.036)
+2026-12-16T13:13:27.027Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:27.027Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:27.097Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Starting CabinApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:27.098Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:27.822Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:27.822Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:27.823Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-16T13:13:27.827Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Started CabinApiTest in 0.746 seconds (process running for 13.837)
+2026-12-16T13:13:27.827Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:27.827Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T13:13:27.876Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Starting CabinApiTest using Java 21.0.13 with PID 26780 (started by <user> in <project-dir>)
+2026-12-16T13:13:27.876Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : No active profile set, falling back to 1 default profile: "default"
+2026-12-16T13:13:28.165Z  INFO 26780 --- [cabins-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-16T13:13:28.165Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-16T13:13:28.171Z  INFO 26780 --- [cabins-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 6 ms
+2026-12-16T13:13:28.179Z  INFO 26780 --- [cabins-api] [           main] com.kakum.lodge.CabinApiTest             : Started CabinApiTest in 0.323 seconds (process running for 14.19)
+2026-12-16T13:13:28.180Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T13:13:28.180Z  WARN 26780 --- [cabins-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.771 s -- in com.kakum.lodge.CabinApiTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.947 s
+[INFO] Finished at: 2026-12-16T13:13:28Z
+[INFO] ------------------------------------------------------------------------
