@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -98,6 +99,16 @@ class LegacyContractTest {
         mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
                         .content(OVERLAPPING_BOOKING.replace("2026-12-21", "2027-01-01")
                                 .replace("2026-12-22", "9999-12-31")))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void postStillAcceptsAStaySoLongItsNightCountOverflowsAnInt() throws Exception {
+        String farFuture = LocalDate.parse("2027-01-01").plusDays(1L << 31).toString();
+
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+                        .content(OVERLAPPING_BOOKING.replace("2026-12-21", "2027-01-01")
+                                .replace("2026-12-22", farFuture)))
                 .andExpect(status().isCreated());
     }
 
