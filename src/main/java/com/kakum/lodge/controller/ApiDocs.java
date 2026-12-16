@@ -31,7 +31,7 @@ final class ApiDocs {
     static final String UNREADABLE_DATE = """
             {"timestamp":"2026-12-16T14:05:00Z","status":400,"error":"Bad Request",
              "message":"Invalid request",
-             "fields":{"checkIn":"has a value that cannot be read; dates use yyyy-MM-dd"}}""";
+             "fields":{"checkIn":"must be a real date written as yyyy-MM-dd"}}""";
 
     static final String CHECK_OUT_NOT_AFTER_CHECK_IN = """
             {"timestamp":"2026-12-16T14:05:00Z","status":400,"error":"Bad Request",

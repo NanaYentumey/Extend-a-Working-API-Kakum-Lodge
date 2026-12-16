@@ -1025,7 +1025,7 @@
                     "value": {
                       "error": "Bad Request",
                       "fields": {
-                        "checkIn": "has a value that cannot be read; dates use yyyy-MM-dd"
+                        "checkIn": "must be a real date written as yyyy-MM-dd"
                       },
                       "message": "Invalid request",
                       "status": 400,

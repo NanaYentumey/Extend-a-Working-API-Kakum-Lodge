@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -112,19 +114,32 @@ public class GlobalExceptionHandler {
                 Map.of(ex.getName(), "must be a number"));
     }
 
-    private static boolean isGuestEndpoint(HandlerMethod handler) {
+    private boolean isGuestEndpoint(HandlerMethod handler) {
         return handler.getBeanType().isAnnotationPresent(GuestEndpoint.class);
     }
 
-    private static Map<String, String> unreadableFields(HttpMessageNotReadableException ex) {
-        if (ex.getCause() instanceof JacksonException jackson && !jackson.getPath().isEmpty()) {
+    /**
+     * Names the field Jackson could not read, or the whole body when no field is to blame: the
+     * body is missing, is not JSON, or the bad value sits in an array rather than a named field.
+     */
+    private Map<String, String> unreadableFields(HttpMessageNotReadableException ex) {
+        if (ex.getCause() instanceof JacksonException jackson) {
             String field = jackson.getPath().stream()
                     .map(JacksonException.Reference::getPropertyName)
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining("."));
-            return Map.of(field, "has a value that cannot be read; dates use yyyy-MM-dd");
+            if (!field.isEmpty()) {
+                return Map.of(field, describeUnreadableValue(jackson));
+            }
         }
         return Map.of("body", "must be a valid JSON object");
+    }
+
+    private String describeUnreadableValue(JacksonException ex) {
+        boolean dateExpected = ex instanceof MismatchedInputException mismatch
+                && LocalDate.class.equals(mismatch.getTargetType());
+        return dateExpected ? "must be a real date written as yyyy-MM-dd"
+                : "has a value of the wrong type";
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> fields) {
