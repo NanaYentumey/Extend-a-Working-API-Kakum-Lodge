@@ -6,8 +6,6 @@ package com.kakum.lodge.controller;
  */
 final class ApiDocs {
 
-    static final String JSON = "application/json";
-
     static final String ID_NOT_A_NUMBER = """
             {"timestamp":"2026-12-16T14:05:00Z","status":400,"error":"Bad Request",
              "message":"Invalid request","fields":{"bookingId":"must be a number"}}""";
