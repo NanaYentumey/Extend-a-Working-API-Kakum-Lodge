@@ -11,8 +11,9 @@ final class ApiDocs {
              "message":"Invalid request","fields":{"bookingId":"must be a number"}}""";
 
     /** The existing endpoints' 400 for an id such as "abc", kept as Spring Boot answers it. */
-    static final String LEGACY_ID_NOT_A_NUMBER = "The id is not a number. This gets Spring Boot's"
-            + " default error body (timestamp, status, error, path).";
+    static final String LEGACY_ID_NOT_A_NUMBER = "An id, in the path or the cabinId filter, is not"
+            + " a number. This gets Spring Boot's default error body (timestamp, status, error,"
+            + " path).";
 
     static final String INVALID_FIELDS = """
             {"timestamp":"2026-12-16T14:05:00Z","status":400,"error":"Bad Request",

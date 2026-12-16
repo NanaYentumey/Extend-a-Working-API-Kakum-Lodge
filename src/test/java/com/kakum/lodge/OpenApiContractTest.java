@@ -34,7 +34,7 @@ class OpenApiContractTest {
                     Set.of("200", "201", "400", "404", "409")),
             Map.entry("get /api/bookings/{bookingId}/cancellation", Set.of("200", "400", "404")),
             Map.entry("get /api/bookings/{bookingId}/history", Set.of("200", "400", "404")),
-            Map.entry("get /api/bookings", Set.of("200")),
+            Map.entry("get /api/bookings", Set.of("200", "400")),
             Map.entry("post /api/bookings", Set.of("201", "400", "404")),
             Map.entry("get /api/bookings/{id}", Set.of("200", "400", "404")),
             Map.entry("put /api/bookings/{id}", Set.of("200", "400", "404")),

@@ -80,6 +80,13 @@ class LegacyContractTest {
     }
 
     @Test
+    void aCabinFilterThatIsNotANumberStillGetsSpringsDefault400() throws Exception {
+        mockMvc.perform(get("/api/bookings").param("cabinId", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(""));
+    }
+
+    @Test
     void updatingAnUnknownBookingStillReturns404() throws Exception {
         mockMvc.perform(put("/api/bookings/99").contentType(MediaType.APPLICATION_JSON)
                         .content(OVERLAPPING_BOOKING))
