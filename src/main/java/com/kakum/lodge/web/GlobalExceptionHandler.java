@@ -139,7 +139,7 @@ public class GlobalExceptionHandler {
         boolean dateExpected = ex instanceof MismatchedInputException mismatch
                 && LocalDate.class.equals(mismatch.getTargetType());
         return dateExpected ? "must be a real date written as yyyy-MM-dd"
-                : "has a value of the wrong type";
+                : "has a value this field cannot take";
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> fields) {
