@@ -1,8 +1,10 @@
 package com.kakum.lodge.web;
 
 import com.kakum.lodge.controller.CabinBookingController;
+import com.kakum.lodge.controller.CancellationController;
 import com.kakum.lodge.exception.BadRequestException;
 import com.kakum.lodge.exception.BookingRuleViolationException;
+import com.kakum.lodge.exception.BookingStateConflictException;
 import com.kakum.lodge.exception.CabinUnavailableException;
 import com.kakum.lodge.exception.IdempotencyKeyReusedException;
 import com.kakum.lodge.exception.InvalidIdempotencyKeyException;
@@ -27,7 +29,8 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     /** Endpoints added for guests; only these get the field-level 400 for unreadable bodies. */
-    private static final Set<Class<?>> GUEST_CONTROLLERS = Set.of(CabinBookingController.class);
+    private static final Set<Class<?>> GUEST_CONTROLLERS =
+            Set.of(CabinBookingController.class, CancellationController.class);
 
     public record ApiError(Instant timestamp, int status, String error, String message, Map<String, String> fields) {}
 
@@ -62,6 +65,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(CabinUnavailableException.class)
     public ResponseEntity<ApiError> cabinUnavailable(CabinUnavailableException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(BookingStateConflictException.class)
+    public ResponseEntity<ApiError> bookingStateConflict(BookingStateConflictException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
     }
 
