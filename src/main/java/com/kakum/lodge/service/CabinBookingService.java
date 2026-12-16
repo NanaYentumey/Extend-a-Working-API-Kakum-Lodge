@@ -132,7 +132,8 @@ public class CabinBookingService {
                 .filter(intent.stay()::overlaps)
                 .findFirst()
                 .ifPresent(booked -> {
-                    throw new CabinUnavailableException(cabin.getId(), booked);
+                    throw new CabinUnavailableException(cabin.getId(), booked.checkIn(),
+                            booked.checkOut());
                 });
     }
 

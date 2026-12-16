@@ -1,6 +1,6 @@
 package com.kakum.lodge.exception;
 
-import com.kakum.lodge.model.StayPeriod;
+import java.time.LocalDate;
 
 /**
  * The cabin is already booked for some of the requested nights. The message gives the clashing
@@ -8,8 +8,14 @@ import com.kakum.lodge.model.StayPeriod;
  */
 public class CabinUnavailableException extends RuntimeException {
 
-    public CabinUnavailableException(Long cabinId, StayPeriod booked) {
-        super("Cabin " + cabinId + " is already booked from " + booked.checkIn()
-                + " to " + booked.checkOut());
+    /**
+     * Creates the exception for the booking that holds the nights.
+     *
+     * @param cabinId the cabin requested
+     * @param bookedFrom the check-in date of the booking that holds the nights
+     * @param bookedUntil the check-out date of that booking
+     */
+    public CabinUnavailableException(Long cabinId, LocalDate bookedFrom, LocalDate bookedUntil) {
+        super("Cabin " + cabinId + " is already booked from " + bookedFrom + " to " + bookedUntil);
     }
 }
