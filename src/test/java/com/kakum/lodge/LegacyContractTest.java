@@ -1,0 +1,92 @@
+package com.kakum.lodge;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * Pins behaviour of the existing endpoints that the shipped tests leave open.
+ *
+ * <p>The front desk relies on these endpoints as they are. These tests were written against the
+ * untouched starter, so any change the booking feature makes to them turns a test red.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+class LegacyContractTest {
+
+    /** Overlaps the seeded booking of cabin 2 (2026-12-20 to 2026-12-23). */
+    private static final String OVERLAPPING_BOOKING = """
+            {"cabinId":2,"checkIn":"2026-12-21","checkOut":"2026-12-22","guests":2,
+             "guestName":"Kofi Boateng","phone":"0207654321"}
+            """;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void postStillAcceptsDatesThatOverlapAnotherBooking() throws Exception {
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+                        .content(OVERLAPPING_BOOKING))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void putStillAcceptsDatesThatOverlapAnotherBooking() throws Exception {
+        mockMvc.perform(put("/api/bookings/2").contentType(MediaType.APPLICATION_JSON)
+                        .content(OVERLAPPING_BOOKING))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void postWithMalformedJsonStillGetsA400WithNoBody() throws Exception {
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"cabinId\":"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(""));
+    }
+
+    @Test
+    void postWithAnImpossibleDateStillGetsA400WithNoBody() throws Exception {
+        mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
+                        .content(OVERLAPPING_BOOKING.replace("2026-12-22", "2026-02-30")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(""));
+    }
+
+    @Test
+    void updatingAnUnknownBookingStillReturns404() throws Exception {
+        mockMvc.perform(put("/api/bookings/99").contentType(MediaType.APPLICATION_JSON)
+                        .content(OVERLAPPING_BOOKING))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Booking 99 not found"));
+    }
+
+    @Test
+    void deletingAnUnknownBookingStillReturns404() throws Exception {
+        mockMvc.perform(delete("/api/bookings/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Booking 99 not found"));
+    }
+
+    @Test
+    void deletingACabinStillLeavesItsBookingsInPlace() throws Exception {
+        mockMvc.perform(delete("/api/cabins/2")).andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/bookings").param("cabinId", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+}
