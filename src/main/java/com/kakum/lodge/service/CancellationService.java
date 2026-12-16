@@ -59,7 +59,7 @@ public class CancellationService {
             checkNotStarted(booking);
             bookings.deleteById(bookingId);
             BookingEvent cancelled = history.recordCancelled(booking, request.reason());
-            return new CancellationOutcome(mapper.toCancellation(cancelled), true);
+            return CancellationOutcome.cancelled(mapper.toCancellation(cancelled));
         } finally {
             cancellationLock.unlock();
         }
@@ -82,7 +82,7 @@ public class CancellationService {
             throw new BookingStateConflictException("Booking " + earlier.bookingId()
                     + " was already cancelled for a different reason");
         }
-        return new CancellationOutcome(mapper.toCancellation(earlier), false);
+        return CancellationOutcome.repeated(mapper.toCancellation(earlier));
     }
 
     private void checkNotStarted(Booking booking) {
