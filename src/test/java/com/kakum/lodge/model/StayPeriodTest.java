@@ -60,6 +60,15 @@ class StayPeriodTest {
     }
 
     @Test
+    void countsNightsBeyondTheRangeOfAnInt() {
+        long beyondIntRange = (1L << 32) + 5;
+        LocalDate checkIn = LocalDate.parse("2027-01-01");
+
+        assertEquals(beyondIntRange,
+                new StayPeriod(checkIn, checkIn.plusDays(beyondIntRange)).nights());
+    }
+
+    @Test
     void listsEachNightUpToButNotIncludingCheckOut() {
         assertEquals(
                 List.of(LocalDate.parse("2026-12-20"), LocalDate.parse("2026-12-21"),

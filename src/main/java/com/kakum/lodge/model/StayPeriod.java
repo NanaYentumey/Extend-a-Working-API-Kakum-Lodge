@@ -39,9 +39,12 @@ public record StayPeriod(LocalDate checkIn, LocalDate checkOut) {
         return checkIn.isBefore(other.checkOut) && other.checkIn.isBefore(checkOut);
     }
 
-    /** Returns the number of nights in the stay. */
-    public int nights() {
-        return (int) ChronoUnit.DAYS.between(checkIn, checkOut);
+    /**
+     * Returns the number of nights in the stay. It is a {@code long} because a date far in the
+     * future can be millions of years away, more nights than an {@code int} holds.
+     */
+    public long nights() {
+        return ChronoUnit.DAYS.between(checkIn, checkOut);
     }
 
     /** Returns the date of each night, in order. */

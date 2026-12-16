@@ -42,11 +42,15 @@ public class BookingResponseMapper {
                 event.idempotencyKey(), event.reason());
     }
 
-    /** Returns the confirmation of a guest booking, built from the event that created it. */
+    /**
+     * Returns the confirmation of a guest booking, built from the event that created it. A guest
+     * booking has at most {@link BookingRules#MAX_NIGHTS} nights, so the count fits an int.
+     */
     public BookingConfirmationResponse toConfirmation(BookingEvent created) {
         Booking booking = created.booking();
+        int nights = Math.toIntExact(StayPeriod.of(booking).nights());
         return new BookingConfirmationResponse(booking.getId(), booking.getCabinId(),
-                booking.getCheckIn(), booking.getCheckOut(), StayPeriod.of(booking).nights(),
+                booking.getCheckIn(), booking.getCheckOut(), nights,
                 booking.getGuests(), booking.getGuestName(), booking.getPhone(),
                 toPriceResponse(created.price()), created.occurredAt());
     }

@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -214,6 +215,15 @@ class CabinBookingApiTest {
     @Test
     void rejectsAStayLongerThanThirtyNights() throws Exception {
         book(1, KEY, bookingFor("2027-01-08", "2027-02-08"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.checkOut").value("a stay can be at most 30 nights"));
+    }
+
+    @Test
+    void rejectsAStaySoLongItsNightCountWouldOverflowAnInt() throws Exception {
+        String farFuture = LocalDate.parse("2027-01-08").plusDays((1L << 32) + 3).toString();
+
+        book(1, KEY, BOOKING.replace("2027-01-11", farFuture))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.checkOut").value("a stay can be at most 30 nights"));
     }

@@ -97,6 +97,17 @@ class BookingHistoryServiceTest {
     }
 
     @Test
+    void recordsNoPriceForAStaySoLongItsNightCountOverflowsAnInt() {
+        LocalDate checkIn = LocalDate.parse("2027-01-01");
+        Booking overflowing = new Booking(8L, 1L, checkIn, checkIn.plusDays(1L << 31), 1,
+                "Kofi Boateng", "0207654321");
+
+        service.recordCreated(overflowing);
+
+        assertNull(service.historyOf(8L).getFirst().price());
+    }
+
+    @Test
     void pricesAFrontDeskStayOfExactlyAYear() {
         Booking oneYear = new Booking(8L, 1L, LocalDate.parse("2028-01-01"),
                 LocalDate.parse("2029-01-01"), 1, "Kofi Boateng", "0207654321");
