@@ -1,7 +1,5 @@
 package com.kakum.lodge.web;
 
-import com.kakum.lodge.controller.CabinBookingController;
-import com.kakum.lodge.controller.CancellationController;
 import com.kakum.lodge.exception.BadRequestException;
 import com.kakum.lodge.exception.BookingRuleViolationException;
 import com.kakum.lodge.exception.BookingStateConflictException;
@@ -22,15 +20,10 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    /** Endpoints added for guests; only these get the field-level 400 for unreadable bodies. */
-    private static final Set<Class<?>> GUEST_CONTROLLERS =
-            Set.of(CabinBookingController.class, CancellationController.class);
 
     public record ApiError(Instant timestamp, int status, String error, String message, Map<String, String> fields) {}
 
@@ -60,7 +53,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidIdempotencyKeyException.class)
     public ResponseEntity<ApiError> invalidIdempotencyKey(InvalidIdempotencyKeyException ex) {
         return build(HttpStatus.BAD_REQUEST, "Invalid request",
-                Map.of(CabinBookingController.IDEMPOTENCY_KEY_HEADER, ex.getMessage()));
+                Map.of(IdempotencyHeaders.IDEMPOTENCY_KEY, ex.getMessage()));
     }
 
     @ExceptionHandler(CabinUnavailableException.class)
@@ -79,17 +72,22 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Gives an unreadable body (bad JSON, an impossible date) the field-level 400 on the guest
-     * endpoints. The existing endpoints keep Spring's default response, which the front desk
-     * already handles: rethrowing passes the exception on as if this handler did not exist.
+     * Gives an unreadable body (bad JSON, an impossible date) the field-level 400 on
+     * {@link GuestEndpoint} controllers. The existing endpoints keep Spring's default response,
+     * which the front desk already handles: rethrowing passes the exception on as if this
+     * handler did not exist.
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException ex,
                                                HandlerMethod handler) {
-        if (!GUEST_CONTROLLERS.contains(handler.getBeanType())) {
+        if (!isGuestEndpoint(handler)) {
             throw ex;
         }
         return build(HttpStatus.BAD_REQUEST, "Invalid request", unreadableFields(ex));
+    }
+
+    private static boolean isGuestEndpoint(HandlerMethod handler) {
+        return handler.getBeanType().isAnnotationPresent(GuestEndpoint.class);
     }
 
     private static Map<String, String> unreadableFields(HttpMessageNotReadableException ex) {

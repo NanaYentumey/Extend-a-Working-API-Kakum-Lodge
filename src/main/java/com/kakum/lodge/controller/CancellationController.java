@@ -5,6 +5,7 @@ import com.kakum.lodge.dto.CancellationRequest;
 import com.kakum.lodge.dto.CancellationResponse;
 import com.kakum.lodge.service.CancellationService;
 import com.kakum.lodge.web.GlobalExceptionHandler.ApiError;
+import com.kakum.lodge.web.GuestEndpoint;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -26,6 +27,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 /** Lets a guest cancel a booking, as a resource that can be safely PUT again. */
 @Tag(name = "Guest cancellation",
         description = "Cancel a booking before check-in day, keeping its history")
+@GuestEndpoint
 @RestController
 @RequestMapping("/api/bookings/{bookingId}/cancellation")
 public class CancellationController {

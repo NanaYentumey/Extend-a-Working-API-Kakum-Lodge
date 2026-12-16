@@ -3,6 +3,7 @@ package com.kakum.lodge.controller;
 import com.kakum.lodge.dto.BookingHistoryEntryResponse;
 import com.kakum.lodge.service.BookingHistoryService;
 import com.kakum.lodge.web.GlobalExceptionHandler.ApiError;
+import com.kakum.lodge.web.GuestEndpoint;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Lets anyone reconstruct what happened to a booking, even after it was cancelled or deleted. */
 @Tag(name = "Booking history", description = "Reconstruct a disputed stay")
+@GuestEndpoint
 @RestController
 @RequestMapping("/api/bookings/{bookingId}/history")
 public class BookingHistoryController {
