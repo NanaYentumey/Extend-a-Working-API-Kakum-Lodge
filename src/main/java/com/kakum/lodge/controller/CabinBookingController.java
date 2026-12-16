@@ -4,6 +4,7 @@ import com.kakum.lodge.dto.BookingConfirmationResponse;
 import com.kakum.lodge.dto.BookingOutcome;
 import com.kakum.lodge.dto.CabinBookingRequest;
 import com.kakum.lodge.model.IdempotencyKey;
+import com.kakum.lodge.service.BookingRules;
 import com.kakum.lodge.service.CabinBookingService;
 import com.kakum.lodge.web.GlobalExceptionHandler.ApiError;
 import com.kakum.lodge.web.GuestEndpoint;
@@ -66,7 +67,7 @@ public class CabinBookingController {
     @ApiResponse(responseCode = "400",
             description = "Invalid input; fields names each problem. Covers missing or invalid"
                     + " fields, check-out not after check-in, check-in before today, a stay"
-                    + " longer than " + CabinBookingService.MAX_NIGHTS + " nights, more guests"
+                    + " longer than " + BookingRules.MAX_NIGHTS + " nights, more guests"
                     + " than the cabin sleeps, an unreadable body or date, and a missing,"
                     + " blank or over-long Idempotency-Key.",
             content = @Content(mediaType = ApiDocs.JSON,

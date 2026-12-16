@@ -17,27 +17,29 @@ public class BookingService {
     private final BookingRepository bookings;
     private final CabinRepository cabins;
     private final BookingHistoryService history;
+    private final BookingResponseMapper mapper;
 
     public BookingService(BookingRepository bookings, CabinRepository cabins,
-                          BookingHistoryService history) {
+            BookingHistoryService history, BookingResponseMapper mapper) {
         this.bookings = bookings;
         this.cabins = cabins;
         this.history = history;
+        this.mapper = mapper;
     }
 
     public List<BookingResponse> list(Long cabinId) {
         List<Booking> found = cabinId == null ? bookings.findAll() : bookings.findByCabinId(cabinId);
-        return found.stream().map(BookingService::toResponse).toList();
+        return found.stream().map(mapper::toBookingResponse).toList();
     }
 
-    public BookingResponse get(Long id) { return toResponse(find(id)); }
+    public BookingResponse get(Long id) { return mapper.toBookingResponse(find(id)); }
 
     public BookingResponse create(BookingRequest r) {
         checkRequest(r);
         Booking saved = bookings.save(new Booking(null, r.cabinId(), r.checkIn(), r.checkOut(),
                 r.guests(), r.guestName(), r.phone()));
         history.recordCreated(saved);
-        return toResponse(saved);
+        return mapper.toBookingResponse(saved);
     }
 
     public BookingResponse update(Long id, BookingRequest r) {
@@ -46,7 +48,7 @@ public class BookingService {
         Booking saved = bookings.save(new Booking(id, r.cabinId(), r.checkIn(), r.checkOut(),
                 r.guests(), r.guestName(), r.phone()));
         history.recordChanged(previous, saved);
-        return toResponse(saved);
+        return mapper.toBookingResponse(saved);
     }
 
     public void delete(Long id) {
@@ -66,10 +68,5 @@ public class BookingService {
 
     private Booking find(Long id) {
         return bookings.findById(id).orElseThrow(() -> new NotFoundException("Booking " + id + " not found"));
-    }
-
-    static BookingResponse toResponse(Booking b) {
-        return new BookingResponse(b.getId(), b.getCabinId(), b.getCheckIn(), b.getCheckOut(),
-                b.getGuests(), b.getGuestName(), b.getPhone());
     }
 }

@@ -1,8 +1,6 @@
 package com.kakum.lodge.service;
 
 import com.kakum.lodge.dto.BookingHistoryEntryResponse;
-import com.kakum.lodge.dto.NightlyChargeResponse;
-import com.kakum.lodge.dto.PriceResponse;
 import com.kakum.lodge.exception.NotFoundException;
 import com.kakum.lodge.model.Booking;
 import com.kakum.lodge.model.BookingEvent;
@@ -33,24 +31,27 @@ public class BookingHistoryService {
      */
     static final int LONGEST_PRICED_STAY_NIGHTS = 366;
 
-    private final BookingHistoryRepository history;
+    private final BookingHistoryRepository events;
     private final BookingRepository bookings;
     private final CabinRepository cabins;
     private final PricingPolicy pricing;
     private final Clock clock;
+    private final BookingResponseMapper mapper;
 
-    public BookingHistoryService(BookingHistoryRepository history, BookingRepository bookings,
-                                 CabinRepository cabins, PricingPolicy pricing, Clock clock) {
-        this.history = history;
+    public BookingHistoryService(BookingHistoryRepository events, BookingRepository bookings,
+            CabinRepository cabins, PricingPolicy pricing, Clock clock,
+            BookingResponseMapper mapper) {
+        this.events = events;
         this.bookings = bookings;
         this.cabins = cabins;
         this.pricing = pricing;
         this.clock = clock;
+        this.mapper = mapper;
     }
 
     /** Records a booking made at the front desk, priced as of now. */
     public void recordCreated(Booking booking) {
-        history.append(BookingEvent.created(booking, quoteFor(booking), clock.instant()));
+        events.append(BookingEvent.created(booking, quoteFor(booking), clock.instant()));
     }
 
     /**
@@ -60,15 +61,8 @@ public class BookingHistoryService {
      */
     public BookingEvent recordGuestBooking(Booking booking, PriceQuote price, IdempotencyKey key) {
         BookingEvent event = BookingEvent.guestBooked(booking, price, clock.instant(), key);
-        history.append(event);
+        events.append(event);
         return event;
-    }
-
-    /** Returns the event that recorded a booking's creation, if it was recorded. */
-    public Optional<BookingEvent> findCreated(Long bookingId) {
-        return history.findByBookingId(bookingId).stream()
-                .filter(event -> event.type() == BookingEventType.CREATED)
-                .findFirst();
     }
 
     /**
@@ -79,12 +73,12 @@ public class BookingHistoryService {
      */
     public void recordChanged(Booking before, Booking after) {
         PriceQuote price = isSameStay(before, after) ? agreedPrice(before) : quoteFor(after);
-        history.append(BookingEvent.changed(after, price, clock.instant()));
+        events.append(BookingEvent.changed(after, price, clock.instant()));
     }
 
     /** Records a front-desk deletion with the booking's last state and agreed price. */
     public void recordDeleted(Booking booking) {
-        history.append(BookingEvent.deleted(booking, agreedPrice(booking), clock.instant()));
+        events.append(BookingEvent.deleted(booking, agreedPrice(booking), clock.instant()));
     }
 
     /**
@@ -95,15 +89,18 @@ public class BookingHistoryService {
     public BookingEvent recordCancelled(Booking booking, String reason) {
         BookingEvent event = BookingEvent.cancelled(booking, agreedPrice(booking),
                 clock.instant(), reason);
-        history.append(event);
+        events.append(event);
         return event;
+    }
+
+    /** Returns the event that recorded a booking's creation, if it was recorded. */
+    public Optional<BookingEvent> findCreated(Long bookingId) {
+        return findFirst(bookingId, BookingEventType.CREATED);
     }
 
     /** Returns the event that recorded a booking's cancellation, if it was cancelled. */
     public Optional<BookingEvent> findCancellation(Long bookingId) {
-        return history.findByBookingId(bookingId).stream()
-                .filter(event -> event.type() == BookingEventType.CANCELLED)
-                .findFirst();
+        return findFirst(bookingId, BookingEventType.CANCELLED);
     }
 
     /**
@@ -112,46 +109,37 @@ public class BookingHistoryService {
      * @throws NotFoundException if the booking is neither active nor in the history
      */
     public List<BookingHistoryEntryResponse> historyOf(Long bookingId) {
-        List<BookingEvent> events = history.findByBookingId(bookingId);
-        if (events.isEmpty() && bookings.findById(bookingId).isEmpty()) {
+        List<BookingEvent> recorded = events.findByBookingId(bookingId);
+        if (recorded.isEmpty() && bookings.findById(bookingId).isEmpty()) {
             throw new NotFoundException("Booking " + bookingId + " not found");
         }
-        return events.stream().map(BookingHistoryService::toResponse).toList();
+        return recorded.stream().map(mapper::toHistoryEntry).toList();
+    }
+
+    private Optional<BookingEvent> findFirst(Long bookingId, BookingEventType type) {
+        return events.findByBookingId(bookingId).stream()
+                .filter(event -> event.type() == type)
+                .findFirst();
     }
 
     private PriceQuote agreedPrice(Booking booking) {
-        return history.findLatest(booking.getId())
+        return events.findLatest(booking.getId())
                 .map(BookingEvent::price)
                 .orElseGet(() -> quoteFor(booking));
     }
 
     private PriceQuote quoteFor(Booking booking) {
-        if (StayPeriod.of(booking).nights() > LONGEST_PRICED_STAY_NIGHTS) {
+        StayPeriod stay = StayPeriod.of(booking);
+        if (stay.nights() > LONGEST_PRICED_STAY_NIGHTS) {
             return null;
         }
         return cabins.findById(booking.getCabinId())
-                .map(cabin -> pricing.quote(cabin, StayPeriod.of(booking)))
+                .map(cabin -> pricing.quote(cabin, stay))
                 .orElse(null);
     }
 
-    private static boolean isSameStay(Booking before, Booking after) {
+    private boolean isSameStay(Booking before, Booking after) {
         return before.getCabinId().equals(after.getCabinId())
                 && StayPeriod.of(before).equals(StayPeriod.of(after));
-    }
-
-    static BookingHistoryEntryResponse toResponse(BookingEvent event) {
-        return new BookingHistoryEntryResponse(event.type().name(), event.occurredAt(),
-                BookingService.toResponse(event.booking()), toResponse(event.price()),
-                event.idempotencyKey(), event.reason());
-    }
-
-    static PriceResponse toResponse(PriceQuote price) {
-        if (price == null) {
-            return null;
-        }
-        List<NightlyChargeResponse> charges = price.nightlyCharges().stream()
-                .map(charge -> new NightlyChargeResponse(charge.date(), charge.rate()))
-                .toList();
-        return new PriceResponse(charges, price.total());
     }
 }
