@@ -27,15 +27,17 @@ public class CancellationService {
     private final BookingRepository bookings;
     private final BookingHistoryService history;
     private final Clock clock;
+    private final BookingResponseMapper mapper;
 
     /** Makes "check the booking, then cancel it" one step, so a retry cannot cancel twice. */
     private final ReentrantLock cancellationLock = new ReentrantLock();
 
     public CancellationService(BookingRepository bookings, BookingHistoryService history,
-                               Clock clock) {
+            Clock clock, BookingResponseMapper mapper) {
         this.bookings = bookings;
         this.history = history;
         this.clock = clock;
+        this.mapper = mapper;
     }
 
     /**
@@ -57,7 +59,7 @@ public class CancellationService {
             checkNotStarted(booking);
             bookings.deleteById(bookingId);
             BookingEvent cancelled = history.recordCancelled(booking, request.reason());
-            return new CancellationOutcome(toResponse(cancelled), true);
+            return new CancellationOutcome(mapper.toCancellation(cancelled), true);
         } finally {
             cancellationLock.unlock();
         }
@@ -70,17 +72,17 @@ public class CancellationService {
      */
     public CancellationResponse get(Long bookingId) {
         return history.findCancellation(bookingId)
-                .map(CancellationService::toResponse)
+                .map(mapper::toCancellation)
                 .orElseThrow(() -> new NotFoundException(
                         "Booking " + bookingId + " has not been cancelled"));
     }
 
-    private static CancellationOutcome repeat(BookingEvent earlier, CancellationRequest request) {
+    private CancellationOutcome repeat(BookingEvent earlier, CancellationRequest request) {
         if (!earlier.reason().equals(request.reason())) {
             throw new BookingStateConflictException("Booking " + earlier.bookingId()
                     + " was already cancelled for a different reason");
         }
-        return new CancellationOutcome(toResponse(earlier), false);
+        return new CancellationOutcome(mapper.toCancellation(earlier), false);
     }
 
     private void checkNotStarted(Booking booking) {
@@ -90,12 +92,7 @@ public class CancellationService {
         }
     }
 
-    private static NotFoundException bookingNotFound(Long bookingId) {
+    private NotFoundException bookingNotFound(Long bookingId) {
         return new NotFoundException("Booking " + bookingId + " not found");
-    }
-
-    private static CancellationResponse toResponse(BookingEvent cancelled) {
-        return new CancellationResponse(cancelled.bookingId(), cancelled.reason(),
-                cancelled.occurredAt());
     }
 }

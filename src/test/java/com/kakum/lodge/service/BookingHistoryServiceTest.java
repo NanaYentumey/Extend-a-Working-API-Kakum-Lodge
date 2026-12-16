@@ -42,7 +42,8 @@ class BookingHistoryServiceTest {
                 .toList());
         Clock clock = Clock.fixed(Instant.parse("2026-12-10T09:00:00Z"), ZoneOffset.UTC);
         service = new BookingHistoryService(new BookingHistoryRepository(),
-                new BookingRepository(), cabins, changeableRate, clock);
+                new BookingRepository(), cabins, changeableRate, clock,
+                new BookingResponseMapper());
     }
 
     @Test

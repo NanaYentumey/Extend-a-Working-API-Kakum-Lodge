@@ -176,7 +176,7 @@ Two independent things therefore protect against duplicates: the key makes a ret
 | Layer | Knows | Does not know |
 | --- | --- | --- |
 | Controller (`CabinBookingController`, `CancellationController`, `BookingHistoryController`) | HTTP: paths, headers, status codes, `Location`, request and response DTOs | Business rules, storage, entities |
-| Service (`CabinBookingService`, `CancellationService`, `BookingHistoryService`, `BookingService`, `PricingPolicy`) | Every rule: overlap, capacity, dates, retry safety, pricing, history, locking. It maps entities to DTOs. | HTTP |
+| Service (`CabinBookingService`, `BookingRules`, `CancellationService`, `BookingHistoryService`, `BookingService`, `PricingPolicy`, `BookingResponseMapper`) | Every rule: overlap, capacity, dates, retry safety, pricing, history, locking. `BookingResponseMapper` turns entities into DTOs before they leave the layer. | HTTP |
 | Repository (`BookingRepository`, `CabinRepository`, `BookingHistoryRepository`, `IdempotencyKeyRepository`) | How to store and find records | Any rule |
 
 Dependencies are injected through constructors, exactly as the starter does.
@@ -293,8 +293,9 @@ It builds on the history the manager asked for, rather than adding something cos
 | 1 | `CabinBookingController.book` | Spring binds the path, the header and the body, and Bean Validation checks `CabinBookingRequest` (including `@CheckOutAfterCheckIn`). Invalid input stops here with `400`. | HTTP only |
 | 2 | `CabinBookingService.book` | Wraps the header in `IdempotencyKey` (blank or too long gives `400`) and the body in a `BookingIntent`. Takes the lock. | Rules, no HTTP |
 | 3 | `IdempotencyKeyRepository.findByKey` | **First time:** nothing found. **Retry:** finds {K, intent, booking 3}. | Storage only |
-| 4a | `CabinBookingService.replay` (retry) | The intents are equal, so it reads the `CREATED` event from `BookingHistoryService.findCreated` and rebuilds the original confirmation. **Nothing is written.** A different intent gives `422`. | Rules |
-| 4b | `CabinBookingService.createBooking` (first time) | Finds the cabin (`404` if missing), checks the date is not in the past and the guests fit (`400`), and checks for overlaps against `BookingRepository.findByCabinId` (`409`). Prices the stay with `PricingPolicy.quote`, saves with `BookingRepository.save`, appends `CREATED` with `BookingHistoryService.recordGuestBooking`, and stores {K, intent, id} with `IdempotencyKeyRepository.save`. | Rules |
+| 4a | `CabinBookingService.replay` (retry) | The intents are equal, so it reads the `CREATED` event from `BookingHistoryService.findCreated`, and `BookingResponseMapper.toConfirmation` rebuilds the original confirmation from it. **Nothing is written.** A different intent gives `422`. | Rules |
+| 4b | `BookingRules.cabinToBook` (first time) | Finds the cabin (`404` if missing), checks the stay starts today or later and lasts at most 30 nights and that the guests fit (`400`), and checks for overlaps against `BookingRepository.findByCabinId` (`409`). | Rules |
+| 4c | `CabinBookingService.createBooking` (first time) | Prices the stay with `PricingPolicy.quote`, saves with `BookingRepository.save`, appends `CREATED` with `BookingHistoryService.recordGuestBooking`, and stores {K, intent, id} with `IdempotencyKeyRepository.save`. The confirmation is built from the `CREATED` event, exactly as a replay builds it. | Rules |
 | 5 | `CabinBookingService.book` | Releases the lock and returns a `BookingOutcome` (a DTO plus a replayed flag). No entity leaves the service. | Rules |
 | 6 | `CabinBookingController.book` | Builds `Location: /api/bookings/3` and returns `201`, adding `Idempotent-Replayed: true` on a replay. | HTTP only |
 | Errors | `GlobalExceptionHandler` | Maps each exception to its status in the one shared `ApiError` shape. | HTTP only |
