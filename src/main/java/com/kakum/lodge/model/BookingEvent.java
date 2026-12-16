@@ -22,6 +22,12 @@ public record BookingEvent(BookingEventType type, Instant occurredAt, Booking bo
         return new BookingEvent(BookingEventType.CREATED, at, booking, price, null, null);
     }
 
+    /** Records a booking a guest made with an idempotency key. */
+    public static BookingEvent guestBooked(Booking booking, PriceQuote price, Instant at,
+                                           IdempotencyKey key) {
+        return new BookingEvent(BookingEventType.CREATED, at, booking, price, key.value(), null);
+    }
+
     /** Records a change made at the front desk. */
     public static BookingEvent changed(Booking booking, PriceQuote price, Instant at) {
         return new BookingEvent(BookingEventType.CHANGED, at, booking, price, null, null);
