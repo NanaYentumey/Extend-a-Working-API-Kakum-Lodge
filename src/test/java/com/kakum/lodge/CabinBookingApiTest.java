@@ -44,19 +44,24 @@ class CabinBookingApiTest {
     private MockMvc mockMvc;
 
     @Test
-    void createsABookingWithItsLocationAndNightlyPrice() throws Exception {
+    void returns201WithTheNewBookingsLocation() throws Exception {
         book(1, KEY, BOOKING)
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/api/bookings/3")))
                 .andExpect(header().doesNotExist("Idempotent-Replayed"))
                 .andExpect(jsonPath("$.id").value(3))
                 .andExpect(jsonPath("$.cabinId").value(1))
+                .andExpect(jsonPath("$.bookedAt").value(FixedClockConfiguration.NOW.toString()));
+    }
+
+    @Test
+    void pricesEachNightAtTheCabinsRate() throws Exception {
+        book(1, KEY, BOOKING)
                 .andExpect(jsonPath("$.nights").value(3))
                 .andExpect(jsonPath("$.price.nightlyCharges.length()").value(3))
                 .andExpect(jsonPath("$.price.nightlyCharges[0].date").value("2027-01-08"))
                 .andExpect(jsonPath("$.price.nightlyCharges[0].rate").value(650.00))
-                .andExpect(jsonPath("$.price.total").value(1950.00))
-                .andExpect(jsonPath("$.bookedAt").value("2026-12-10T09:00:00Z"));
+                .andExpect(jsonPath("$.price.total").value(1950.00));
     }
 
     @Test
@@ -69,7 +74,7 @@ class CabinBookingApiTest {
     }
 
     @Test
-    void aRetryWithTheSameKeyReplaysTheOriginalBookingWithoutCreatingAnother() throws Exception {
+    void aRetryWithTheSameKeyReplaysTheOriginalResponse() throws Exception {
         MvcResult first = book(1, KEY, BOOKING).andExpect(status().isCreated()).andReturn();
 
         book(1, KEY, BOOKING)
@@ -77,6 +82,13 @@ class CabinBookingApiTest {
                 .andExpect(header().string("Idempotent-Replayed", "true"))
                 .andExpect(header().string("Location", first.getResponse().getHeader("Location")))
                 .andExpect(content().json(first.getResponse().getContentAsString(), true));
+    }
+
+    @Test
+    void aRetryWithTheSameKeyCreatesNoSecondBooking() throws Exception {
+        book(1, KEY, BOOKING).andExpect(status().isCreated());
+
+        book(1, KEY, BOOKING).andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/bookings"))
                 .andExpect(jsonPath("$.length()").value(3));
@@ -239,6 +251,14 @@ class CabinBookingApiTest {
                         .contentType(MediaType.APPLICATION_JSON).content(BOOKING))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.cabinId").value("must be a number"));
+    }
+
+    @Test
+    void rejectsAMissingBody() throws Exception {
+        mockMvc.perform(post("/api/cabins/1/bookings").header("Idempotency-Key", KEY)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.body").value("must be a valid JSON object"));
     }
 
     @Test

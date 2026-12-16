@@ -36,16 +36,27 @@ class CancellationApiTest {
     private MockMvc mockMvc;
 
     @Test
-    void cancelsABookingAndKeepsItInTheHistory() throws Exception {
+    void returns201WithTheCancellation() throws Exception {
         cancel(1, REASON)
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/api/bookings/1/cancellation")))
                 .andExpect(jsonPath("$.bookingId").value(1))
                 .andExpect(jsonPath("$.reason").value("Change of plans"))
-                .andExpect(jsonPath("$.cancelledAt").value("2026-12-10T09:00:00Z"));
+                .andExpect(jsonPath("$.cancelledAt").value(FixedClockConfiguration.NOW.toString()));
+    }
+
+    @Test
+    void takesTheCancelledBookingOffTheActiveList() throws Exception {
+        cancel(1, REASON).andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/bookings/1")).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/bookings")).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void recordsTheCancellationWithItsReasonAndPriceInTheHistory() throws Exception {
+        cancel(1, REASON).andExpect(status().isCreated());
+
         mockMvc.perform(get("/api/bookings/1/history"))
                 .andExpect(jsonPath("$[0].type").value("CANCELLED"))
                 .andExpect(jsonPath("$[0].reason").value("Change of plans"))
@@ -73,7 +84,7 @@ class CancellationApiTest {
         cancel(1, REASON)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.reason").value("Change of plans"))
-                .andExpect(jsonPath("$.cancelledAt").value("2026-12-10T09:00:00Z"));
+                .andExpect(jsonPath("$.cancelledAt").value(FixedClockConfiguration.NOW.toString()));
 
         mockMvc.perform(get("/api/bookings/1/history")).andExpect(jsonPath("$.length()").value(1));
     }
