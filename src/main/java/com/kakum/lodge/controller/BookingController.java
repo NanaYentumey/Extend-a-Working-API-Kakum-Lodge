@@ -5,6 +5,7 @@ import com.kakum.lodge.dto.BookingResponse;
 import com.kakum.lodge.service.BookingService;
 import com.kakum.lodge.web.GlobalExceptionHandler.ApiError;
 import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -26,6 +27,12 @@ public class BookingController {
 
     public BookingController(BookingService service) { this.service = service; }
 
+    @ApiResponse(responseCode = "200",
+            description = "The bookings, for one cabin if cabinId is given",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    array = @ArraySchema(
+                            schema = @Schema(implementation = BookingResponse.class))))
+    @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_ID_NOT_A_NUMBER)
     @GetMapping
     public List<BookingResponse> list(@RequestParam(required = false) Long cabinId) {
         return service.list(cabinId);
