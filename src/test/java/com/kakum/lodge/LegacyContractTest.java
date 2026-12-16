@@ -50,8 +50,13 @@ class LegacyContractTest {
                 .andExpect(status().isOk());
     }
 
+    /*
+     * MockMvc does not render Spring Boot's error page, so Spring's default 400 shows here as an
+     * empty body; a running server sends Boot's {timestamp, status, error, path}. A non-empty
+     * body here would mean the API's own error handler had taken over these endpoints.
+     */
     @Test
-    void postWithMalformedJsonStillGetsA400WithNoBody() throws Exception {
+    void postWithMalformedJsonStillGetsSpringsDefault400() throws Exception {
         mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"cabinId\":"))
                 .andExpect(status().isBadRequest())
@@ -59,7 +64,7 @@ class LegacyContractTest {
     }
 
     @Test
-    void postWithAnImpossibleDateStillGetsA400WithNoBody() throws Exception {
+    void postWithAnImpossibleDateStillGetsSpringsDefault400() throws Exception {
         mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
                         .content(OVERLAPPING_BOOKING.replace("2026-12-22", "2026-02-30")))
                 .andExpect(status().isBadRequest())

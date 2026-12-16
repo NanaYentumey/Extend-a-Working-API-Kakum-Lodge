@@ -60,7 +60,8 @@ final class ApiDocs {
     static final String LEGACY_BAD_REQUEST = "Invalid input. Failed field validation lists each"
             + " field in fields; a business rule (such as check-out not after check-in) is"
             + " explained in message. A body that is not valid JSON, or that holds an impossible"
-            + " date, gets a 400 with no body.";
+            + " date, gets Spring Boot's default error body (timestamp, status, error, path)"
+            + " instead.";
 
     private ApiDocs() {
     }
