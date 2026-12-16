@@ -48,28 +48,36 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST, fields);
     }
 
+    /** Returns 400 naming the field that breaks a booking rule, such as too many guests. */
     @ExceptionHandler(BookingRuleViolationException.class)
     public ResponseEntity<ApiError> ruleViolated(BookingRuleViolationException ex) {
         return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST,
                 Map.of(ex.getField(), ex.getMessage()));
     }
 
+    /** Returns 400 naming the Idempotency-Key header when it is missing, blank or too long. */
     @ExceptionHandler(InvalidIdempotencyKeyException.class)
     public ResponseEntity<ApiError> invalidIdempotencyKey(InvalidIdempotencyKeyException ex) {
         return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST,
                 Map.of(IdempotencyHeaders.IDEMPOTENCY_KEY, ex.getMessage()));
     }
 
+    /** Returns 409 when the requested nights are already booked; the message gives the dates. */
     @ExceptionHandler(CabinUnavailableException.class)
     public ResponseEntity<ApiError> cabinUnavailable(CabinUnavailableException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
     }
 
+    /** Returns 409 when a valid request cannot apply to the booking as it is now. */
     @ExceptionHandler(BookingStateConflictException.class)
     public ResponseEntity<ApiError> bookingStateConflict(BookingStateConflictException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
     }
 
+    /**
+     * Returns 422 when a key is reused for a different request, as the IETF Idempotency-Key
+     * draft specifies; this is the client's mistake, not a clash over dates, so it is not 409.
+     */
     @ExceptionHandler(IdempotencyKeyReusedException.class)
     public ResponseEntity<ApiError> idempotencyKeyReused(IdempotencyKeyReusedException ex) {
         return build(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), Map.of());

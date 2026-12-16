@@ -6,6 +6,7 @@ package com.kakum.lodge.exception;
  */
 public class IdempotencyKeyReusedException extends RuntimeException {
 
+    /** Creates the exception with a message telling the client to send a new key. */
     public IdempotencyKeyReusedException() {
         super("This Idempotency-Key was already used for a different booking request."
                 + " Send a new key for a new booking.");

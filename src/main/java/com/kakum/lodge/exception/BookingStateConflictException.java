@@ -6,6 +6,11 @@ package com.kakum.lodge.exception;
  */
 public class BookingStateConflictException extends RuntimeException {
 
+    /**
+     * Creates the exception.
+     *
+     * @param message why the request cannot apply to the booking now, for the client to read
+     */
     public BookingStateConflictException(String message) {
         super(message);
     }

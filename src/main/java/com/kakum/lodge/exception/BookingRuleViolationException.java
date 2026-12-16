@@ -8,6 +8,12 @@ public class BookingRuleViolationException extends RuntimeException {
 
     private final String field;
 
+    /**
+     * Creates the exception.
+     *
+     * @param field the request field that breaks the rule, as the client named it
+     * @param message what is wrong with it, for the client to read
+     */
     public BookingRuleViolationException(String field, String message) {
         super(message);
         this.field = field;
