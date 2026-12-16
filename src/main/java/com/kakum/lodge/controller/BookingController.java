@@ -33,6 +33,7 @@ public class BookingController {
     @ApiResponse(responseCode = "200", description = "The booking",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = BookingResponse.class)))
+    @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_ID_NOT_A_NUMBER)
     @ApiResponse(responseCode = "404", description = "No booking with this id",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = ApiError.class),
@@ -80,6 +81,7 @@ public class BookingController {
     }
 
     @ApiResponse(responseCode = "204", description = "Deleted")
+    @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_ID_NOT_A_NUMBER)
     @ApiResponse(responseCode = "404", description = "No booking with this id",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = ApiError.class)))

@@ -234,6 +234,14 @@ class CabinBookingApiTest {
     }
 
     @Test
+    void namesTheCabinIdWhenItIsNotANumber() throws Exception {
+        mockMvc.perform(post("/api/cabins/abc/bookings").header("Idempotency-Key", KEY)
+                        .contentType(MediaType.APPLICATION_JSON).content(BOOKING))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.cabinId").value("must be a number"));
+    }
+
+    @Test
     void rejectsABodyThatIsNotJson() throws Exception {
         book(1, KEY, "{\"checkIn\":")
                 .andExpect(status().isBadRequest())

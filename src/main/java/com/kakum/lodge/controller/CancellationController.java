@@ -54,7 +54,9 @@ public class CancellationController {
             description = "Already cancelled by an identical earlier request; nothing changed",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = CancellationResponse.class)))
-    @ApiResponse(responseCode = "400", description = "Missing or blank reason, or unreadable body",
+    @ApiResponse(responseCode = "400",
+            description = "Missing or blank reason, an unreadable body, or a booking id that is"
+                    + " not a number",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404",
@@ -87,6 +89,10 @@ public class CancellationController {
     @ApiResponse(responseCode = "200", description = "The cancellation",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = CancellationResponse.class)))
+    @ApiResponse(responseCode = "400", description = "The booking id is not a number",
+            content = @Content(mediaType = ApiDocs.JSON,
+                    schema = @Schema(implementation = ApiError.class),
+                    examples = @ExampleObject(value = ApiDocs.ID_NOT_A_NUMBER)))
     @ApiResponse(responseCode = "404", description = "The booking has not been cancelled",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = ApiError.class)))

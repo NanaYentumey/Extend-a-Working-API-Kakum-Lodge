@@ -155,7 +155,7 @@ Two independent things therefore protect against duplicates: the key makes a ret
   - a check-out that isn't after check-in, a check-in in the past, or a stay longer than 30 nights;
   - more guests than the cabin sleeps;
   - a missing or blank key;
-  - an unreadable date.
+  - an unreadable date, or an id in the path that is not a number.
 
   The starter already uses `400` for its business validation (check-out after check-in), so this stays consistent. `fields` says exactly what to fix.
 - **`404 Not Found`:** the cabin in the path doesn't exist. Because the cabin is part of the URI, `404` is unambiguous: `/api/cabins/99/bookings` names a collection under a cabin that isn't there.

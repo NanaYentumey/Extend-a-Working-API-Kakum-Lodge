@@ -39,6 +39,10 @@ public class BookingHistoryController {
     @ApiResponse(responseCode = "200", description = "The booking's events, oldest first",
             content = @Content(mediaType = ApiDocs.JSON, array = @ArraySchema(
                     schema = @Schema(implementation = BookingHistoryEntryResponse.class))))
+    @ApiResponse(responseCode = "400", description = "The booking id is not a number",
+            content = @Content(mediaType = ApiDocs.JSON,
+                    schema = @Schema(implementation = ApiError.class),
+                    examples = @ExampleObject(value = ApiDocs.ID_NOT_A_NUMBER)))
     @ApiResponse(responseCode = "404",
             description = "No booking with this id is active or has ever been recorded",
             content = @Content(mediaType = ApiDocs.JSON,

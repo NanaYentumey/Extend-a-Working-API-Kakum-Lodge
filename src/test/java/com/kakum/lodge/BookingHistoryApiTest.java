@@ -85,6 +85,13 @@ class BookingHistoryApiTest {
     }
 
     @Test
+    void namesTheBookingIdWhenItIsNotANumber() throws Exception {
+        mockMvc.perform(get("/api/bookings/abc/history"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.bookingId").value("must be a number"));
+    }
+
+    @Test
     void returns404ForABookingThatNeverExisted() throws Exception {
         mockMvc.perform(get("/api/bookings/99/history"))
                 .andExpect(status().isNotFound())

@@ -72,6 +72,13 @@ class LegacyContractTest {
     }
 
     @Test
+    void anIdThatIsNotANumberStillGetsSpringsDefault400() throws Exception {
+        mockMvc.perform(get("/api/bookings/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(""));
+    }
+
+    @Test
     void updatingAnUnknownBookingStillReturns404() throws Exception {
         mockMvc.perform(put("/api/bookings/99").contentType(MediaType.APPLICATION_JSON)
                         .content(OVERLAPPING_BOOKING))

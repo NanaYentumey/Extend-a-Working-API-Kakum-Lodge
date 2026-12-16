@@ -31,6 +31,7 @@ public class CabinController {
     @ApiResponse(responseCode = "200", description = "The cabin",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = CabinResponse.class)))
+    @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_ID_NOT_A_NUMBER)
     @ApiResponse(responseCode = "404", description = "No cabin with this id",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = ApiError.class),
@@ -70,6 +71,7 @@ public class CabinController {
 
     @ApiResponse(responseCode = "204",
             description = "Removed. The cabin's bookings are left in place.")
+    @ApiResponse(responseCode = "400", description = ApiDocs.LEGACY_ID_NOT_A_NUMBER)
     @ApiResponse(responseCode = "404", description = "No cabin with this id",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = ApiError.class)))

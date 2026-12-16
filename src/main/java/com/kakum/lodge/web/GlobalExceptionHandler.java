@@ -14,6 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import tools.jackson.core.JacksonException;
 
 import java.time.Instant;
@@ -84,6 +85,20 @@ public class GlobalExceptionHandler {
             throw ex;
         }
         return build(HttpStatus.BAD_REQUEST, "Invalid request", unreadableFields(ex));
+    }
+
+    /**
+     * Gives an id that is not a number the field-level 400 on {@link GuestEndpoint} controllers.
+     * The existing endpoints keep Spring's default response, as for unreadable bodies.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> notANumber(MethodArgumentTypeMismatchException ex,
+                                               HandlerMethod handler) {
+        if (!isGuestEndpoint(handler)) {
+            throw ex;
+        }
+        return build(HttpStatus.BAD_REQUEST, "Invalid request",
+                Map.of(ex.getName(), "must be a number"));
     }
 
     private static boolean isGuestEndpoint(HandlerMethod handler) {
