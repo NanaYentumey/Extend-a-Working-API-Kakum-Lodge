@@ -10,7 +10,8 @@ import java.time.Instant;
  * @param type what happened
  * @param occurredAt when it happened
  * @param booking the booking's state after the event (for a deletion, its last state)
- * @param price the price that applied, or {@code null} if the cabin no longer exists
+ * @param price the price that applied, or {@code null} if the cabin no longer exists or the
+ *     stay is too long to price night by night
  * @param idempotencyKey the key a guest booking was made with, or {@code null}
  * @param reason why a booking was cancelled, or {@code null}
  */

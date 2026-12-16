@@ -974,7 +974,7 @@
                 }
               }
             },
-            "description": "Invalid input; fields names each problem. Covers missing or invalid fields, check-out not after check-in, check-in before today, more guests than the cabin sleeps, an unreadable body or date, and a missing, blank or over-long Idempotency-Key."
+            "description": "Invalid input; fields names each problem. Covers missing or invalid fields, check-out not after check-in, check-in before today, a stay longer than 30 nights, more guests than the cabin sleeps, an unreadable body or date, and a missing, blank or over-long Idempotency-Key."
           },
           "404": {
             "content": {

@@ -34,6 +34,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class CabinBookingService {
 
+    /**
+     * The longest stay a guest can book. Longer stays are arranged with the front desk; the limit
+     * also keeps every quote, response and history event a bounded size.
+     */
+    public static final int MAX_NIGHTS = 30;
+
     private final CabinRepository cabins;
     private final BookingRepository bookings;
     private final IdempotencyKeyRepository idempotencyKeys;
@@ -112,6 +118,10 @@ public class CabinBookingService {
     private void checkBookable(Cabin cabin, BookingIntent intent) {
         if (intent.stay().checkIn().isBefore(LocalDate.now(clock))) {
             throw new BookingRuleViolationException("checkIn", "must be today or later");
+        }
+        if (intent.stay().nights() > MAX_NIGHTS) {
+            throw new BookingRuleViolationException("checkOut",
+                    "a stay can be at most " + MAX_NIGHTS + " nights");
         }
         if (intent.guests() > cabin.getSleeps()) {
             throw new BookingRuleViolationException("guests",

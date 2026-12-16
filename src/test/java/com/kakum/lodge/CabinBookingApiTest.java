@@ -193,6 +193,20 @@ class CabinBookingApiTest {
     }
 
     @Test
+    void acceptsAStayOfThirtyNights() throws Exception {
+        book(1, KEY, bookingFor("2027-01-08", "2027-02-07"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nights").value(30));
+    }
+
+    @Test
+    void rejectsAStayLongerThanThirtyNights() throws Exception {
+        book(1, KEY, bookingFor("2027-01-08", "2027-02-08"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.checkOut").value("a stay can be at most 30 nights"));
+    }
+
+    @Test
     void rejectsMoreGuestsThanTheCabinSleeps() throws Exception {
         book(1, KEY, BOOKING.replace("\"guests\":2", "\"guests\":3"))
                 .andExpect(status().isBadRequest())
