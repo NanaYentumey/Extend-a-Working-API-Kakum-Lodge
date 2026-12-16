@@ -16,10 +16,13 @@ public class BookingService {
 
     private final BookingRepository bookings;
     private final CabinRepository cabins;
+    private final BookingHistoryService history;
 
-    public BookingService(BookingRepository bookings, CabinRepository cabins) {
+    public BookingService(BookingRepository bookings, CabinRepository cabins,
+                          BookingHistoryService history) {
         this.bookings = bookings;
         this.cabins = cabins;
+        this.history = history;
     }
 
     public List<BookingResponse> list(Long cabinId) {
@@ -33,20 +36,23 @@ public class BookingService {
         checkRequest(r);
         Booking saved = bookings.save(new Booking(null, r.cabinId(), r.checkIn(), r.checkOut(),
                 r.guests(), r.guestName(), r.phone()));
+        history.recordCreated(saved);
         return toResponse(saved);
     }
 
     public BookingResponse update(Long id, BookingRequest r) {
-        find(id);
+        Booking previous = find(id);
         checkRequest(r);
         Booking saved = bookings.save(new Booking(id, r.cabinId(), r.checkIn(), r.checkOut(),
                 r.guests(), r.guestName(), r.phone()));
+        history.recordChanged(previous, saved);
         return toResponse(saved);
     }
 
     public void delete(Long id) {
-        find(id);
+        Booking deleted = find(id);
         bookings.deleteById(id);
+        history.recordDeleted(deleted);
     }
 
     private void checkRequest(BookingRequest r) {
