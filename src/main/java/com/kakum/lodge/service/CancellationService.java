@@ -11,7 +11,6 @@ import com.kakum.lodge.repository.BookingRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
-import java.util.concurrent.locks.ReentrantLock;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,16 +27,15 @@ public class CancellationService {
     private final BookingHistoryService history;
     private final Clock clock;
     private final BookingResponseMapper mapper;
-
-    /** Makes "check the booking, then cancel it" one step, so a retry cannot cancel twice. */
-    private final ReentrantLock cancellationLock = new ReentrantLock();
+    private final BookingWriteLock writeLock;
 
     public CancellationService(BookingRepository bookings, BookingHistoryService history,
-            Clock clock, BookingResponseMapper mapper) {
+            Clock clock, BookingResponseMapper mapper, BookingWriteLock writeLock) {
         this.bookings = bookings;
         this.history = history;
         this.clock = clock;
         this.mapper = mapper;
+        this.writeLock = writeLock;
     }
 
     /**
@@ -48,21 +46,24 @@ public class CancellationService {
      *     cancelled for a different reason
      */
     public CancellationOutcome cancel(Long bookingId, CancellationRequest request) {
-        cancellationLock.lock();
-        try {
-            Optional<BookingEvent> earlier = history.findCancellation(bookingId);
-            if (earlier.isPresent()) {
-                return repeat(earlier.get(), request);
-            }
-            Booking booking = bookings.findById(bookingId)
-                    .orElseThrow(() -> bookingNotFound(bookingId));
-            checkNotStarted(booking);
-            bookings.deleteById(bookingId);
-            BookingEvent cancelled = history.recordCancelled(booking, request.reason());
-            return CancellationOutcome.cancelled(mapper.toCancellation(cancelled));
-        } finally {
-            cancellationLock.unlock();
+        return writeLock.call(() -> cancelOrRepeat(bookingId, request));
+    }
+
+    /**
+     * Runs under the booking write lock, so "check the booking, then cancel it" is one step: a
+     * retry cannot cancel twice, and a front-desk change cannot save the booking back.
+     */
+    private CancellationOutcome cancelOrRepeat(Long bookingId, CancellationRequest request) {
+        Optional<BookingEvent> earlier = history.findCancellation(bookingId);
+        if (earlier.isPresent()) {
+            return repeat(earlier.get(), request);
         }
+        Booking booking = bookings.findById(bookingId)
+                .orElseThrow(() -> bookingNotFound(bookingId));
+        checkNotStarted(booking);
+        bookings.deleteById(bookingId);
+        BookingEvent cancelled = history.recordCancelled(booking, request.reason());
+        return CancellationOutcome.cancelled(mapper.toCancellation(cancelled));
     }
 
     /**

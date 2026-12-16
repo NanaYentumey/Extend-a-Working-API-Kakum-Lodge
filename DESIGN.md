@@ -127,7 +127,7 @@ A `409` never reveals who holds the clashing booking. It gives only the dates.
 
 ## 4. Sending the same request twice
 
-The create runs as one unit under a lock in `CabinBookingService`: look up the key → validate → check for overlaps → save the booking → append the `CREATED` event → store the key record. No other create can interleave with these steps.
+The create runs as one unit under `BookingWriteLock`, the lock every booking change takes (guest bookings, cancellations, and front-desk creates, changes and deletes): look up the key → validate → check for overlaps → save the booking → append the `CREATED` event → store the key record. No other create can interleave with these steps.
 
 | Situation | What the service does | Response | State afterwards |
 | --- | --- | --- | --- |
@@ -291,7 +291,7 @@ It builds on the history the manager asked for, rather than adding something cos
 | Step | Class | What happens | What this layer knows |
 | --- | --- | --- | --- |
 | 1 | `CabinBookingController.book` | Spring binds the path, the header and the body, and Bean Validation checks `CabinBookingRequest` (including `@CheckOutAfterCheckIn`). Invalid input stops here with `400`. | HTTP only |
-| 2 | `CabinBookingService.book` | Wraps the header in `IdempotencyKey` (blank or too long gives `400`) and the body in a `BookingIntent`. Takes the lock. | Rules, no HTTP |
+| 2 | `CabinBookingService.book` | Wraps the header in `IdempotencyKey` (blank or too long gives `400`) and the body in a `BookingIntent`. Takes `BookingWriteLock`. | Rules, no HTTP |
 | 3 | `IdempotencyKeyRepository.findByKey` | **First time:** nothing found. **Retry:** finds {K, intent, booking 3}. | Storage only |
 | 4a | `CabinBookingService.replay` (retry) | The intents are equal, so it reads the `CREATED` event from `BookingHistoryService.findCreated`, and `BookingResponseMapper.toConfirmation` rebuilds the original confirmation from it. **Nothing is written.** A different intent gives `422`. | Rules |
 | 4b | `BookingRules.cabinToBook` (first time) | Finds the cabin (`404` if missing), checks the stay starts today or later and lasts at most 30 nights and that the guests fit (`400`), and checks for overlaps against `BookingRepository.findByCabinId` (`409`). | Rules |

@@ -14,7 +14,6 @@ import com.kakum.lodge.model.StayPeriod;
 import com.kakum.lodge.repository.BookingRepository;
 import com.kakum.lodge.repository.IdempotencyKeyRepository;
 import java.util.Optional;
-import java.util.concurrent.locks.ReentrantLock;
 import org.springframework.stereotype.Service;
 
 /**
@@ -33,22 +32,19 @@ public class CabinBookingService {
     private final IdempotencyKeyRepository idempotencyKeys;
     private final BookingHistoryService history;
     private final BookingResponseMapper mapper;
-
-    /**
-     * Makes "check the key and the dates, then save" one step. Without it, two copies of a request
-     * arriving together could both pass the checks before either saves.
-     */
-    private final ReentrantLock bookingLock = new ReentrantLock();
+    private final BookingWriteLock writeLock;
 
     public CabinBookingService(BookingRules rules, PricingPolicy pricing,
             BookingRepository bookings, IdempotencyKeyRepository idempotencyKeys,
-            BookingHistoryService history, BookingResponseMapper mapper) {
+            BookingHistoryService history, BookingResponseMapper mapper,
+            BookingWriteLock writeLock) {
         this.rules = rules;
         this.pricing = pricing;
         this.bookings = bookings;
         this.idempotencyKeys = idempotencyKeys;
         this.history = history;
         this.mapper = mapper;
+        this.writeLock = writeLock;
     }
 
     /**
@@ -69,16 +65,19 @@ public class CabinBookingService {
     public BookingOutcome book(Long cabinId, String idempotencyKey, CabinBookingRequest request) {
         IdempotencyKey key = new IdempotencyKey(idempotencyKey);
         BookingIntent intent = toIntent(cabinId, request);
-        bookingLock.lock();
-        try {
-            Optional<IdempotencyRecord> earlier = idempotencyKeys.findByKey(key);
-            if (earlier.isPresent()) {
-                return replay(earlier.get(), intent);
-            }
-            return BookingOutcome.created(mapper.toConfirmation(createBooking(key, intent)));
-        } finally {
-            bookingLock.unlock();
+        return writeLock.call(() -> bookOrReplay(key, intent));
+    }
+
+    /**
+     * Runs under the booking write lock, so "check the key and the dates, then save" is one step:
+     * two copies of a request arriving together cannot both pass the checks before either saves.
+     */
+    private BookingOutcome bookOrReplay(IdempotencyKey key, BookingIntent intent) {
+        Optional<IdempotencyRecord> earlier = idempotencyKeys.findByKey(key);
+        if (earlier.isPresent()) {
+            return replay(earlier.get(), intent);
         }
+        return BookingOutcome.created(mapper.toConfirmation(createBooking(key, intent)));
     }
 
     private BookingOutcome replay(IdempotencyRecord earlier, BookingIntent intent) {
