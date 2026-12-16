@@ -5,7 +5,7 @@ What the tests prove about the book-a-cabin feature, and what they don't.
 ## Running them
 
 ```bash
-mvn test
+./mvnw test
 ```
 
 This runs every test and writes a coverage report to `target/site/jacoco/index.html`.
@@ -18,7 +18,7 @@ The 14 tests that shipped with the starter (`BookingApiTest`, `CabinApiTest`) ar
 
 | Area | Test class | What it shows |
 | --- | --- | --- |
-| Existing endpoints unchanged | `BookingApiTest`, `CabinApiTest` (shipped), `LegacyContractTest` | The shipped contract still holds. `LegacyContractTest` was written against the untouched starter, before any feature code, and pins behaviour the shipped tests leave open: overlapping dates still accepted by `POST` and `PUT /api/bookings`, malformed JSON still getting Spring Boot's default `400` rather than the API's error shape, a stay of any length still accepted by `POST`, an id that isn't a number still getting Spring Boot's default `400`, unknown ids on `PUT` and `DELETE`, fetching one cabin, and deleting a cabin that has bookings. |
+| Existing endpoints unchanged | `BookingApiTest`, `CabinApiTest` (shipped), `LegacyContractTest` | The shipped contract still holds. `LegacyContractTest` passes against the untouched starter as well as now (its first tests were written before any feature code), and pins behaviour the shipped tests leave open: overlapping dates still accepted by `POST` and `PUT /api/bookings`, malformed JSON still getting Spring Boot's default `400` rather than the API's error shape, a stay of any length still accepted by `POST`, an id that isn't a number still getting Spring Boot's default `400`, unknown ids on `PUT` and `DELETE`, fetching one cabin, and deleting a cabin that has bookings. |
 | Book a cabin: happy path | `CabinBookingApiTest` | `201`, `Location: /api/bookings/{id}`, three nightly charges and their total, the booking visible to the front desk at `GET /api/bookings/{id}`, check-in today accepted, and back-to-back stays accepted. |
 | **Retry safety** | `CabinBookingApiTest` | The same key and body sent twice gives the same `201`, body and `Location`, plus `Idempotent-Replayed: true`. Afterwards `GET /api/bookings` shows exactly one new booking, and the history has exactly one `CREATED` event carrying the key. A failed attempt does not use up its key. |
 | **Retry safety under concurrency** | `CabinBookingConcurrencyTest` | 8 identical requests released at the same instant create one booking, and all 8 get its id. 8 requests with different keys for the same nights create one booking, and the other 7 get `409`. |

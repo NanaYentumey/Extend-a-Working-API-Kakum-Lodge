@@ -20,8 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * Pins behaviour of the existing endpoints that the shipped tests leave open.
  *
- * <p>The front desk relies on these endpoints as they are. These tests were written against the
- * untouched starter, so any change the booking feature makes to them turns a test red.
+ * <p>The front desk relies on these endpoints as they are. Every test here also passes against
+ * the untouched starter, so any change the booking feature makes to them turns a test red.
  */
 @SpringBootTest
 @AutoConfigureMockMvc

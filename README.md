@@ -70,7 +70,7 @@ still only one booking at `GET /api/bookings`. Changing the dates but keeping th
 | GET | `/api/bookings/{id}` | Fetch one booking |
 | POST | `/api/bookings` | Make a booking |
 | PUT | `/api/bookings/{id}` | Change a booking |
-| DELETE | `/api/bookings/{id}` | Cancel a booking |
+| DELETE | `/api/bookings/{id}` | Delete a booking (front desk; erases it from the active list) |
 
 Their behaviour is unchanged. The shipped tests and `LegacyContractTest` prove it. Their
 OpenAPI description now lists the statuses they really return (for example `201` for
@@ -81,9 +81,9 @@ OpenAPI description now lists the statuses they really return (for example `201`
 | Method | Path | What it does | Statuses |
 | --- | --- | --- | --- |
 | POST | `/api/cabins/{cabinId}/bookings` | A guest books a cabin; requires `Idempotency-Key` | 201, 400, 404, 409, 422 |
-| GET | `/api/bookings/{id}/history` | Every recorded event for a booking, even after it is cancelled or deleted | 200, 404 |
+| GET | `/api/bookings/{id}/history` | Every recorded event for a booking, even after it is cancelled or deleted | 200, 400, 404 |
 | PUT | `/api/bookings/{id}/cancellation` | A guest cancels before check-in day, with a reason | 201, 200, 400, 404, 409 |
-| GET | `/api/bookings/{id}/cancellation` | Read a cancellation | 200, 404 |
+| GET | `/api/bookings/{id}/cancellation` | Read a cancellation | 200, 400, 404 |
 
 ## Lab deliverables
 
@@ -113,4 +113,6 @@ src/main/java/com/kakum/lodge/
 
 ## Licence
 
-[MIT](LICENSE).
+The changes made in this repository after the starter (commit `9d2d671`) are released under
+the [MIT licence](LICENSE). The starter code was provided by AmaliTech for the lab and remains
+under its authors' terms.

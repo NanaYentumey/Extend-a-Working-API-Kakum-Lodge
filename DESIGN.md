@@ -5,9 +5,9 @@
 | Verb | URI | What it does | Status codes |
 | --- | --- | --- | --- |
 | `POST` | `/api/cabins/{cabinId}/bookings` | A guest books a cabin for a date range. Requires the `Idempotency-Key` header. | `201` created, with `Location: /api/bookings/{id}` · `201` replayed for a retry (same body and `Location`, plus `Idempotent-Replayed: true`) · `400` invalid input, with field-level detail · `404` unknown cabin · `409` the dates overlap an active booking · `422` the key was already used for a different request |
-| `GET` | `/api/bookings/{id}/history` | Every recorded event for a booking, oldest first, so a disputed stay can be reconstructed. It still works after the booking is cancelled or deleted. | `200` (an empty list for a seed booking that hasn't changed yet) · `404` the id is neither an active booking nor in the history |
+| `GET` | `/api/bookings/{id}/history` | Every recorded event for a booking, oldest first, so a disputed stay can be reconstructed. It still works after the booking is cancelled or deleted. | `200` (an empty list for a seed booking that hasn't changed yet) · `400` the id is not a number · `404` the id is neither an active booking nor in the history |
 | `PUT` | `/api/bookings/{id}/cancellation` | **Improvement beyond the brief:** a guest cancels with a reason. The booking leaves the active list and its dates are freed; its history is kept. | `201` cancelled now · `200` the identical cancellation was already recorded (a retry) · `400` invalid input · `404` no active or cancelled booking with that id · `409` the stay has already started, or the booking was already cancelled with a different reason |
-| `GET` | `/api/bookings/{id}/cancellation` | Read a booking's cancellation. | `200` · `404` the booking is not cancelled |
+| `GET` | `/api/bookings/{id}/cancellation` | Read a booking's cancellation. | `200` · `400` the id is not a number · `404` the booking is not cancelled |
 
 **When the same create arrives twice, only one booking exists afterwards.** The first request creates it (`201`). A retry with the same `Idempotency-Key` and the same body writes nothing and receives the original `201` again. The details are in [section 4](#4-sending-the-same-request-twice).
 
@@ -154,7 +154,7 @@ Two independent things therefore protect against duplicates: the key makes a ret
   - missing or invalid fields;
   - a check-out that isn't after check-in, a check-in in the past, or a stay longer than 30 nights;
   - more guests than the cabin sleeps;
-  - a missing or blank key;
+  - a missing, blank or over-long key (more than 255 characters);
   - an unreadable date, or an id in the path that is not a number.
 
   The starter already uses `400` for its business validation (check-out after check-in), so this stays consistent. `fields` says exactly what to fix.
