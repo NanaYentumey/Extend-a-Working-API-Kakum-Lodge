@@ -85,6 +85,21 @@ OpenAPI description now lists the statuses they really return (for example `201`
 | PUT | `/api/bookings/{id}/cancellation` | A guest cancels before check-in day, with a reason | 201, 200, 400, 404, 409 |
 | GET | `/api/bookings/{id}/cancellation` | Read a cancellation | 200, 400, 404 |
 
+## Design overview
+
+- **Retry safety:** a guest booking carries an `Idempotency-Key`. A retry with the same key and
+  body is answered with the original `201` and changes nothing; a reused key with a different
+  request gets `422`.
+- **No double-booking:** overlapping nights get `409` whatever the key.
+- **One write lock:** every booking change, old and new, takes a single shared lock, so the checks
+  and the save cannot interleave with another request.
+- **Seasonal pricing:** prices come from a `PricingPolicy` and are returned night by night.
+  Seasonal rates are a new policy class, with no change to the API.
+- **History:** every booking change is kept in an append-only history with the price that
+  applied, so a disputed stay can be reconstructed.
+
+The full reasoning, the alternatives rejected and the limitations are in [DESIGN.md](DESIGN.md).
+
 ## Lab deliverables
 
 | Deliverable | Where |
