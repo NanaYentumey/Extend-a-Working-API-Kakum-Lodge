@@ -2,6 +2,7 @@ package com.kakum.lodge.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.kakum.lodge.dto.BookingHistoryEntryResponse;
 import com.kakum.lodge.model.Booking;
@@ -103,6 +104,13 @@ class BookingHistoryServiceTest {
         service.recordCreated(oneYear);
 
         assertEquals(366, service.historyOf(8L).getFirst().price().nightlyCharges().size());
+    }
+
+    @Test
+    void findsNoCreationForABookingWhoseHistoryStartedWithAChange() {
+        service.recordChanged(BOOKING, withGuestName("Ama Owusu"));
+
+        assertTrue(service.findCreated(BOOKING.getId()).isEmpty());
     }
 
     private BigDecimal latestTotal() {

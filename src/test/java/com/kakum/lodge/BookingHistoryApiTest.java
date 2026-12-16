@@ -40,7 +40,7 @@ class BookingHistoryApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].type").value("CREATED"))
-                .andExpect(jsonPath("$[0].occurredAt").value("2026-12-10T09:00:00Z"))
+                .andExpect(jsonPath("$[0].occurredAt").value(FixedClockConfiguration.NOW.toString()))
                 .andExpect(jsonPath("$[0].booking.guestName").value("Nana Asante"))
                 .andExpect(jsonPath("$[0].price.nightlyCharges.length()").value(3))
                 .andExpect(jsonPath("$[0].price.total").value(3600.00))
@@ -49,18 +49,21 @@ class BookingHistoryApiTest {
     }
 
     @Test
-    void keepsTheHistoryAfterTheFrontDeskDeletesTheBooking() throws Exception {
-        createFrontDeskBooking();
-        mockMvc.perform(put("/api/bookings/3").contentType(MediaType.APPLICATION_JSON)
-                        .content(FRONT_DESK_BOOKING.replace("Nana Asante", "Nana Asante-Mensah")))
-                .andExpect(status().isOk());
-        mockMvc.perform(delete("/api/bookings/3")).andExpect(status().isNoContent());
+    void recordsACreationChangeAndDeletionInOrder() throws Exception {
+        createChangeAndDeleteFrontDeskBooking();
 
-        mockMvc.perform(get("/api/bookings/3")).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/bookings/3/history"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].type").value(contains("CREATED", "CHANGED", "DELETED")))
-                .andExpect(jsonPath("$[1].booking.guestName").value("Nana Asante-Mensah"))
+                .andExpect(jsonPath("$[1].booking.guestName").value("Nana Asante-Mensah"));
+    }
+
+    @Test
+    void keepsADeletedBookingsLastStateAndPrice() throws Exception {
+        createChangeAndDeleteFrontDeskBooking();
+
+        mockMvc.perform(get("/api/bookings/3")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/bookings/3/history"))
                 .andExpect(jsonPath("$[2].booking.guestName").value("Nana Asante-Mensah"))
                 .andExpect(jsonPath("$[2].price.total").value(3600.00));
     }
@@ -97,6 +100,14 @@ class BookingHistoryApiTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Booking 99 not found"));
+    }
+
+    private void createChangeAndDeleteFrontDeskBooking() throws Exception {
+        createFrontDeskBooking();
+        mockMvc.perform(put("/api/bookings/3").contentType(MediaType.APPLICATION_JSON)
+                        .content(FRONT_DESK_BOOKING.replace("Nana Asante", "Nana Asante-Mensah")))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/bookings/3")).andExpect(status().isNoContent());
     }
 
     private void createFrontDeskBooking() throws Exception {
