@@ -40,7 +40,7 @@ class CabinBookingServiceTest {
                 bookings, cabins, pricing, clock, mapper);
         CabinBookingService service = new CabinBookingService(
                 new BookingRules(cabins, bookings, clock), pricing, bookings, keys, history,
-                mapper);
+                mapper, new BookingWriteLock());
         BookingIntent intent = new BookingIntent(1L,
                 new StayPeriod(REQUEST.checkIn(), REQUEST.checkOut()), REQUEST.guests(),
                 REQUEST.guestName(), REQUEST.phone());

@@ -18,13 +18,16 @@ public class BookingService {
     private final CabinRepository cabins;
     private final BookingHistoryService history;
     private final BookingResponseMapper mapper;
+    private final BookingWriteLock writeLock;
 
     public BookingService(BookingRepository bookings, CabinRepository cabins,
-            BookingHistoryService history, BookingResponseMapper mapper) {
+            BookingHistoryService history, BookingResponseMapper mapper,
+            BookingWriteLock writeLock) {
         this.bookings = bookings;
         this.cabins = cabins;
         this.history = history;
         this.mapper = mapper;
+        this.writeLock = writeLock;
     }
 
     public List<BookingResponse> list(Long cabinId) {
@@ -35,26 +38,32 @@ public class BookingService {
     public BookingResponse get(Long id) { return mapper.toBookingResponse(find(id)); }
 
     public BookingResponse create(BookingRequest r) {
-        checkRequest(r);
-        Booking saved = bookings.save(new Booking(null, r.cabinId(), r.checkIn(), r.checkOut(),
-                r.guests(), r.guestName(), r.phone()));
-        history.recordCreated(saved);
-        return mapper.toBookingResponse(saved);
+        return writeLock.call(() -> {
+            checkRequest(r);
+            Booking saved = bookings.save(new Booking(null, r.cabinId(), r.checkIn(), r.checkOut(),
+                    r.guests(), r.guestName(), r.phone()));
+            history.recordCreated(saved);
+            return mapper.toBookingResponse(saved);
+        });
     }
 
     public BookingResponse update(Long id, BookingRequest r) {
-        Booking previous = find(id);
-        checkRequest(r);
-        Booking saved = bookings.save(new Booking(id, r.cabinId(), r.checkIn(), r.checkOut(),
-                r.guests(), r.guestName(), r.phone()));
-        history.recordChanged(previous, saved);
-        return mapper.toBookingResponse(saved);
+        return writeLock.call(() -> {
+            Booking previous = find(id);
+            checkRequest(r);
+            Booking saved = bookings.save(new Booking(id, r.cabinId(), r.checkIn(), r.checkOut(),
+                    r.guests(), r.guestName(), r.phone()));
+            history.recordChanged(previous, saved);
+            return mapper.toBookingResponse(saved);
+        });
     }
 
     public void delete(Long id) {
-        Booking deleted = find(id);
-        bookings.deleteById(id);
-        history.recordDeleted(deleted);
+        writeLock.run(() -> {
+            Booking deleted = find(id);
+            bookings.deleteById(id);
+            history.recordDeleted(deleted);
+        });
     }
 
     private void checkRequest(BookingRequest r) {
