@@ -168,14 +168,15 @@ class CabinBookingApiTest {
     void rejectsABlankIdempotencyKey() throws Exception {
         book(1, "   ", BOOKING)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields['Idempotency-Key']").exists());
+                .andExpect(jsonPath("$.fields['Idempotency-Key']").value("must not be blank"));
     }
 
     @Test
     void rejectsAnIdempotencyKeyLongerThan255Characters() throws Exception {
         book(1, "k".repeat(256), BOOKING)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields['Idempotency-Key']").exists());
+                .andExpect(jsonPath("$.fields['Idempotency-Key']")
+                        .value("size must be at most 255 characters"));
     }
 
     @Test
@@ -284,7 +285,7 @@ class CabinBookingApiTest {
         book(1, KEY, "{\"checkIn\":")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.fields").isMap());
+                .andExpect(jsonPath("$.fields.body").value("must be a valid JSON object"));
     }
 
     /** Returns {@link #BOOKING} with other dates. */
