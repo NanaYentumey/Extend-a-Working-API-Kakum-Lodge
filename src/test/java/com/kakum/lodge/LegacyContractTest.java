@@ -82,6 +82,15 @@ class LegacyContractTest {
     }
 
     @Test
+    void fetchingACabinStillReturnsIt() throws Exception {
+        mockMvc.perform(get("/api/cabins/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Riverside"))
+                .andExpect(jsonPath("$.sleeps").value(4))
+                .andExpect(jsonPath("$.nightlyRate").value(900.00));
+    }
+
+    @Test
     void deletingACabinStillLeavesItsBookingsInPlace() throws Exception {
         mockMvc.perform(delete("/api/cabins/2")).andExpect(status().isNoContent());
 
