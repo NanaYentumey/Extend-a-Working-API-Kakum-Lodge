@@ -59,7 +59,7 @@ public class CancellationService {
             return repeat(earlier.get(), request);
         }
         Booking booking = bookings.findById(bookingId)
-                .orElseThrow(() -> bookingNotFound(bookingId));
+                .orElseThrow(() -> NotFoundException.booking(bookingId));
         checkNotStarted(booking);
         bookings.deleteById(bookingId);
         BookingEvent cancelled = history.recordCancelled(booking, request.reason());
@@ -91,9 +91,5 @@ public class CancellationService {
             throw new BookingStateConflictException("Booking " + booking.getId()
                     + " can no longer be cancelled: the stay started on " + booking.getCheckIn());
         }
-    }
-
-    private NotFoundException bookingNotFound(Long bookingId) {
-        return new NotFoundException("Booking " + bookingId + " not found");
     }
 }

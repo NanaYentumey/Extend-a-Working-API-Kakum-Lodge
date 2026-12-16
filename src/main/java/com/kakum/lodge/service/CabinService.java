@@ -35,7 +35,7 @@ public class CabinService {
     }
 
     private Cabin find(Long id) {
-        return cabins.findById(id).orElseThrow(() -> new NotFoundException("Cabin " + id + " not found"));
+        return cabins.findById(id).orElseThrow(() -> NotFoundException.cabin(id));
     }
 
     static CabinResponse toResponse(Cabin c) {

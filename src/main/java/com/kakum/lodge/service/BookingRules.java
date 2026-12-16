@@ -43,7 +43,7 @@ public class BookingRules {
     public Cabin cabinToBook(BookingIntent intent) {
         Long cabinId = intent.cabinId();
         Cabin cabin = cabins.findById(cabinId)
-                .orElseThrow(() -> new NotFoundException("Cabin " + cabinId + " not found"));
+                .orElseThrow(() -> NotFoundException.cabin(cabinId));
         checkDates(intent.stay());
         checkGuestsFit(cabin, intent.guests());
         checkNightsAreFree(cabin, intent.stay());
