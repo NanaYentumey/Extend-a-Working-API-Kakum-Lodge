@@ -75,7 +75,7 @@ public class CancellationController {
     public ResponseEntity<CancellationResponse> cancel(
             @PathVariable Long bookingId, @Valid @RequestBody CancellationRequest request) {
         CancellationOutcome outcome = service.cancel(bookingId, request);
-        if (!outcome.created()) {
+        if (outcome.repeated()) {
             return ResponseEntity.ok(outcome.cancellation());
         }
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().build().toUri();
