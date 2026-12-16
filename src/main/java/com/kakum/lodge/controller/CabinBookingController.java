@@ -68,8 +68,8 @@ public class CabinBookingController {
             description = "Invalid input; fields names each problem. Covers missing or invalid"
                     + " fields, check-out not after check-in, check-in before today, a stay"
                     + " longer than " + BookingRules.MAX_NIGHTS + " nights, more guests"
-                    + " than the cabin sleeps, an unreadable body or date, and a missing,"
-                    + " blank or over-long Idempotency-Key.",
+                    + " than the cabin sleeps, an unreadable body or date, a cabin id that is"
+                    + " not a number, and a missing, blank or over-long Idempotency-Key.",
             content = @Content(mediaType = ApiDocs.JSON,
                     schema = @Schema(implementation = ApiError.class),
                     examples = {

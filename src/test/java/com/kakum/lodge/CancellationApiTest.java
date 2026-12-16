@@ -124,6 +124,14 @@ class CancellationApiTest {
     }
 
     @Test
+    void namesTheBookingIdWhenItIsNotANumber() throws Exception {
+        mockMvc.perform(put("/api/bookings/abc/cancellation")
+                        .contentType(MediaType.APPLICATION_JSON).content(REASON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.bookingId").value("must be a number"));
+    }
+
+    @Test
     void rejectsABodyThatIsNotJson() throws Exception {
         cancel(1, "{\"reason\":")
                 .andExpect(status().isBadRequest())

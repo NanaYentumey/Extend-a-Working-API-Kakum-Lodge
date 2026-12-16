@@ -397,7 +397,7 @@
                 }
               }
             },
-            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, or that holds an impossible date, gets Spring Boot's default error body (timestamp, status, error, path) instead."
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
           },
           "404": {
             "content": {
@@ -446,6 +446,25 @@
               }
             },
             "description": "The cancellation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Bad Request",
+                  "fields": {
+                    "bookingId": "must be a number"
+                  },
+                  "message": "Invalid request",
+                  "status": 400,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The booking id is not a number"
           },
           "404": {
             "content": {
@@ -526,7 +545,7 @@
                 }
               }
             },
-            "description": "Missing or blank reason, or unreadable body"
+            "description": "Missing or blank reason, an unreadable body, or a booking id that is not a number"
           },
           "404": {
             "content": {
@@ -613,6 +632,25 @@
             },
             "description": "The booking's events, oldest first"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Bad Request",
+                  "fields": {
+                    "bookingId": "must be a number"
+                  },
+                  "message": "Invalid request",
+                  "status": 400,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The booking id is not a number"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -655,6 +693,9 @@
           "204": {
             "description": "Deleted"
           },
+          "400": {
+            "description": "The id is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -693,6 +734,16 @@
               }
             },
             "description": "The booking"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            },
+            "description": "The id is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
           },
           "404": {
             "content": {
@@ -758,7 +809,7 @@
                 }
               }
             },
-            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, or that holds an impossible date, gets Spring Boot's default error body (timestamp, status, error, path) instead."
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
           },
           "404": {
             "content": {
@@ -839,7 +890,7 @@
                 }
               }
             },
-            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, or that holds an impossible date, gets Spring Boot's default error body (timestamp, status, error, path) instead."
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
           }
         },
         "tags": [
@@ -974,7 +1025,7 @@
                 }
               }
             },
-            "description": "Invalid input; fields names each problem. Covers missing or invalid fields, check-out not after check-in, check-in before today, a stay longer than 30 nights, more guests than the cabin sleeps, an unreadable body or date, and a missing, blank or over-long Idempotency-Key."
+            "description": "Invalid input; fields names each problem. Covers missing or invalid fields, check-out not after check-in, check-in before today, a stay longer than 30 nights, more guests than the cabin sleeps, an unreadable body or date, a cabin id that is not a number, and a missing, blank or over-long Idempotency-Key."
           },
           "404": {
             "content": {
@@ -1052,6 +1103,9 @@
           "204": {
             "description": "Removed. The cabin's bookings are left in place."
           },
+          "400": {
+            "description": "The id is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1090,6 +1144,16 @@
               }
             },
             "description": "The cabin"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CabinResponse"
+                }
+              }
+            },
+            "description": "The id is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
           },
           "404": {
             "content": {
@@ -1155,7 +1219,7 @@
                 }
               }
             },
-            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, or that holds an impossible date, gets Spring Boot's default error body (timestamp, status, error, path) instead."
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
           },
           "404": {
             "content": {

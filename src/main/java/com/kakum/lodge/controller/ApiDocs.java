@@ -1,12 +1,20 @@
 package com.kakum.lodge.controller;
 
 /**
- * Example error bodies for the OpenAPI description. Every error the API returns has this shape,
- * produced by {@link com.kakum.lodge.web.GlobalExceptionHandler}.
+ * Example error bodies and shared descriptions for the OpenAPI description. The examples show the
+ * {@code ApiError} shape produced by {@link com.kakum.lodge.web.GlobalExceptionHandler}.
  */
 final class ApiDocs {
 
     static final String JSON = "application/json";
+
+    static final String ID_NOT_A_NUMBER = """
+            {"timestamp":"2026-12-16T14:05:00Z","status":400,"error":"Bad Request",
+             "message":"Invalid request","fields":{"bookingId":"must be a number"}}""";
+
+    /** The existing endpoints' 400 for an id such as "abc", kept as Spring Boot answers it. */
+    static final String LEGACY_ID_NOT_A_NUMBER = "The id is not a number. This gets Spring Boot's"
+            + " default error body (timestamp, status, error, path).";
 
     static final String INVALID_FIELDS = """
             {"timestamp":"2026-12-16T14:05:00Z","status":400,"error":"Bad Request",
@@ -59,9 +67,9 @@ final class ApiDocs {
     /** The existing endpoints' 400, described as it behaves, which is kept unchanged. */
     static final String LEGACY_BAD_REQUEST = "Invalid input. Failed field validation lists each"
             + " field in fields; a business rule (such as check-out not after check-in) is"
-            + " explained in message. A body that is not valid JSON, or that holds an impossible"
-            + " date, gets Spring Boot's default error body (timestamp, status, error, path)"
-            + " instead.";
+            + " explained in message. A body that is not valid JSON, an impossible date, or an id"
+            + " that is not a number gets Spring Boot's default error body (timestamp, status,"
+            + " error, path) instead.";
 
     private ApiDocs() {
     }
