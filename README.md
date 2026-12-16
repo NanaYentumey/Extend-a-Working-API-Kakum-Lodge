@@ -106,6 +106,11 @@ src/main/java/com/kakum/lodge/
   model/        entities and value objects (StayPeriod, PriceQuote, IdempotencyKey, ...)
   dto/          request and response records with Bean Validation
   exception/    one exception per thing that can go wrong
-  web/          GlobalExceptionHandler: every error in one ApiError shape
+  web/          GlobalExceptionHandler (errors in one ApiError shape), @GuestEndpoint,
+                and the Idempotency-Key header names
   config/       the Clock, in the lodge's time zone (Africa/Accra)
 ```
+
+## Licence
+
+[MIT](LICENSE).
