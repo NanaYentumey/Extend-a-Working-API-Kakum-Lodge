@@ -35,6 +35,7 @@ public class CancellationController {
 
     private final CancellationService service;
 
+    /** Creates the controller around the service that cancels guest bookings. */
     public CancellationController(CancellationService service) {
         this.service = service;
     }

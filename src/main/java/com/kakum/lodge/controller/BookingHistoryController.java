@@ -27,6 +27,7 @@ public class BookingHistoryController {
 
     private final BookingHistoryService service;
 
+    /** Creates the controller around the service that keeps booking history. */
     public BookingHistoryController(BookingHistoryService service) {
         this.service = service;
     }

@@ -34,6 +34,7 @@ public class CabinBookingService {
     private final BookingResponseMapper mapper;
     private final BookingWriteLock writeLock;
 
+    /** Creates the service; every collaborator is injected by Spring. */
     public CabinBookingService(BookingRules rules, PricingPolicy pricing,
             BookingRepository bookings, IdempotencyKeyRepository idempotencyKeys,
             BookingHistoryService history, BookingResponseMapper mapper,

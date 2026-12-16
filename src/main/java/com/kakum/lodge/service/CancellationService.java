@@ -29,6 +29,7 @@ public class CancellationService {
     private final BookingResponseMapper mapper;
     private final BookingWriteLock writeLock;
 
+    /** Creates the service; every collaborator is injected by Spring. */
     public CancellationService(BookingRepository bookings, BookingHistoryService history,
             Clock clock, BookingResponseMapper mapper, BookingWriteLock writeLock) {
         this.bookings = bookings;

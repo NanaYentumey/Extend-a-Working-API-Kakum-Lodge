@@ -26,6 +26,7 @@ public class BookingRules {
     private final BookingRepository bookings;
     private final Clock clock;
 
+    /** Creates the rules; the clock decides what "today" is. */
     public BookingRules(CabinRepository cabins, BookingRepository bookings, Clock clock) {
         this.cabins = cabins;
         this.bookings = bookings;
