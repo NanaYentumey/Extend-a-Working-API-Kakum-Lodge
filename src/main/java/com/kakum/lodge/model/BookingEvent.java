@@ -33,6 +33,12 @@ public record BookingEvent(BookingEventType type, Instant occurredAt, Booking bo
         return new BookingEvent(BookingEventType.CHANGED, at, booking, price, null, null);
     }
 
+    /** Records a guest's cancellation and why they cancelled. */
+    public static BookingEvent cancelled(Booking booking, PriceQuote price, Instant at,
+                                         String reason) {
+        return new BookingEvent(BookingEventType.CANCELLED, at, booking, price, null, reason);
+    }
+
     /** Records a deletion made at the front desk. */
     public static BookingEvent deleted(Booking booking, PriceQuote price, Instant at) {
         return new BookingEvent(BookingEventType.DELETED, at, booking, price, null, null);

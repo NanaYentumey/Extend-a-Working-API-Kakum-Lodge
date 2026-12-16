@@ -82,6 +82,25 @@ public class BookingHistoryService {
     }
 
     /**
+     * Records a guest's cancellation with the booking's last state and agreed price.
+     *
+     * @return the recorded event, from which the cancellation is read back
+     */
+    public BookingEvent recordCancelled(Booking booking, String reason) {
+        BookingEvent event = BookingEvent.cancelled(booking, agreedPrice(booking),
+                clock.instant(), reason);
+        history.append(event);
+        return event;
+    }
+
+    /** Returns the event that recorded a booking's cancellation, if it was cancelled. */
+    public Optional<BookingEvent> findCancellation(Long bookingId) {
+        return history.findByBookingId(bookingId).stream()
+                .filter(event -> event.type() == BookingEventType.CANCELLED)
+                .findFirst();
+    }
+
+    /**
      * Returns a booking's history, oldest first.
      *
      * @throws NotFoundException if the booking is neither active nor in the history
