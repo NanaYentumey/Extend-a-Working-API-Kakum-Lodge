@@ -6,6 +6,8 @@ import com.kakum.lodge.dto.PriceResponse;
 import com.kakum.lodge.exception.NotFoundException;
 import com.kakum.lodge.model.Booking;
 import com.kakum.lodge.model.BookingEvent;
+import com.kakum.lodge.model.BookingEventType;
+import com.kakum.lodge.model.IdempotencyKey;
 import com.kakum.lodge.model.PriceQuote;
 import com.kakum.lodge.model.StayPeriod;
 import com.kakum.lodge.repository.BookingHistoryRepository;
@@ -13,6 +15,7 @@ import com.kakum.lodge.repository.BookingRepository;
 import com.kakum.lodge.repository.CabinRepository;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 /**
@@ -42,6 +45,24 @@ public class BookingHistoryService {
     /** Records a booking made at the front desk, priced as of now. */
     public void recordCreated(Booking booking) {
         history.append(BookingEvent.created(booking, quoteFor(booking), clock.instant()));
+    }
+
+    /**
+     * Records a booking a guest made, with the price they were quoted and the key they used.
+     *
+     * @return the recorded event, from which the confirmation is built and later replayed
+     */
+    public BookingEvent recordGuestBooking(Booking booking, PriceQuote price, IdempotencyKey key) {
+        BookingEvent event = BookingEvent.guestBooked(booking, price, clock.instant(), key);
+        history.append(event);
+        return event;
+    }
+
+    /** Returns the event that recorded a booking's creation, if it was recorded. */
+    public Optional<BookingEvent> findCreated(Long bookingId) {
+        return history.findByBookingId(bookingId).stream()
+                .filter(event -> event.type() == BookingEventType.CREATED)
+                .findFirst();
     }
 
     /**

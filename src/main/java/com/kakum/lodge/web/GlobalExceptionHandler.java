@@ -1,19 +1,33 @@
 package com.kakum.lodge.web;
 
+import com.kakum.lodge.controller.CabinBookingController;
 import com.kakum.lodge.exception.BadRequestException;
+import com.kakum.lodge.exception.BookingRuleViolationException;
+import com.kakum.lodge.exception.CabinUnavailableException;
+import com.kakum.lodge.exception.IdempotencyKeyReusedException;
+import com.kakum.lodge.exception.InvalidIdempotencyKeyException;
 import com.kakum.lodge.exception.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.HandlerMethod;
+import tools.jackson.core.JacksonException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /** Endpoints added for guests; only these get the field-level 400 for unreadable bodies. */
+    private static final Set<Class<?>> GUEST_CONTROLLERS = Set.of(CabinBookingController.class);
 
     public record ApiError(Instant timestamp, int status, String error, String message, Map<String, String> fields) {}
 
@@ -32,6 +46,53 @@ public class GlobalExceptionHandler {
         Map<String, String> fields = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(f -> fields.put(f.getField(), f.getDefaultMessage()));
         return build(HttpStatus.BAD_REQUEST, "Invalid request", fields);
+    }
+
+    @ExceptionHandler(BookingRuleViolationException.class)
+    public ResponseEntity<ApiError> ruleViolated(BookingRuleViolationException ex) {
+        return build(HttpStatus.BAD_REQUEST, "Invalid request",
+                Map.of(ex.getField(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidIdempotencyKeyException.class)
+    public ResponseEntity<ApiError> invalidIdempotencyKey(InvalidIdempotencyKeyException ex) {
+        return build(HttpStatus.BAD_REQUEST, "Invalid request",
+                Map.of(CabinBookingController.IDEMPOTENCY_KEY_HEADER, ex.getMessage()));
+    }
+
+    @ExceptionHandler(CabinUnavailableException.class)
+    public ResponseEntity<ApiError> cabinUnavailable(CabinUnavailableException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(IdempotencyKeyReusedException.class)
+    public ResponseEntity<ApiError> idempotencyKeyReused(IdempotencyKeyReusedException ex) {
+        return build(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), Map.of());
+    }
+
+    /**
+     * Gives an unreadable body (bad JSON, an impossible date) the field-level 400 on the guest
+     * endpoints. The existing endpoints keep Spring's default response, which the front desk
+     * already handles: rethrowing passes the exception on as if this handler did not exist.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException ex,
+                                               HandlerMethod handler) {
+        if (!GUEST_CONTROLLERS.contains(handler.getBeanType())) {
+            throw ex;
+        }
+        return build(HttpStatus.BAD_REQUEST, "Invalid request", unreadableFields(ex));
+    }
+
+    private static Map<String, String> unreadableFields(HttpMessageNotReadableException ex) {
+        if (ex.getCause() instanceof JacksonException jackson && !jackson.getPath().isEmpty()) {
+            String field = jackson.getPath().stream()
+                    .map(JacksonException.Reference::getPropertyName)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining("."));
+            return Map.of(field, "has a value that cannot be read; dates use yyyy-MM-dd");
+        }
+        return Map.of("body", "must be a valid JSON object");
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> fields) {
