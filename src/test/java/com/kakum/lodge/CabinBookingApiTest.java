@@ -261,7 +261,14 @@ class CabinBookingApiTest {
     void namesTheFieldWhenANumberIsGivenAsText() throws Exception {
         book(1, KEY, BOOKING.replace("\"guests\":2", "\"guests\":\"two\""))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields.guests").value("has a value of the wrong type"));
+                .andExpect(jsonPath("$.fields.guests").value("has a value this field cannot take"));
+    }
+
+    @Test
+    void namesTheFieldWhenANumberIsTooLargeForIt() throws Exception {
+        book(1, KEY, BOOKING.replace("\"guests\":2", "\"guests\":99999999999"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.guests").value("has a value this field cannot take"));
     }
 
     @Test
