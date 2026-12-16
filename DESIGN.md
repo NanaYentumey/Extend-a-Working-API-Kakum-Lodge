@@ -30,6 +30,8 @@ Every existing endpoint (`/api/cabins/**`, `/api/bookings` and `/api/bookings/{i
 - [11. What stays exactly as it is](#11-what-stays-exactly-as-it-is)
 - [12. Alternatives considered](#12-alternatives-considered)
 - [13. Limitations](#13-limitations)
+- [14. Design rationale in brief](#14-design-rationale-in-brief)
+- [15. Tracing one request through the layers](#15-tracing-one-request-through-the-layers)
 
 ---
 
@@ -247,3 +249,51 @@ The `Booking` entity, the repositories and the stored history would be untouched
 - **Keys don't expire.** A production system would keep them for a fixed window (for example 24 hours, as payment APIs do) and keep the link from booking to key in the history.
 - **Seed bookings have no history before startup.** The two sample bookings are created directly in the repository when the application starts, so their history begins with their first change.
 - **There is no authentication anywhere in the API,** so anyone who knows a booking id can cancel it, just as anyone can delete one today. Guest identity is outside this lab's scope.
+
+What the tests do and don't prove is in [TESTING.md](TESTING.md).
+
+## 14. Design rationale in brief
+
+**Why an idempotency key keeps the create safe.**
+- **A retry is told apart by the client's key.** The client names each booking attempt with a key and reuses it only when retrying that attempt. The server can then tell "the same request again" (replay the answer, change nothing) from "a new request" (book, or refuse with `409`). Neither the client's timing nor the request's content has to be guessed.
+- **The alternatives were weaker** (section 12). A client-chosen id with `PUT` would mix "create" with "replace". Matching on the request body would turn a corrected retry into a conflict with the guest's own booking.
+- **The overlap rule is a second line of defence.** A client that loses its key still can't double-book.
+- **A lock makes the checks and the save one step.** That is what makes it hold when copies arrive at the same moment, not just one after another.
+
+**Why these status codes.**
+- `201` with `Location` for a new booking, and the same `201` replayed for a retry, so the client has one success path.
+- `400` for input the client must fix, with `fields` saying exactly what.
+- `404` for a cabin that isn't there.
+- `409` for valid requests that clash with the lodge's current state.
+- `422` for a key reused with a different request, separate from `409` so the app can tell "pick other dates" from "fix how you generate keys".
+- Section 5 gives the full reasoning.
+
+**How seasonal pricing fits without a rewrite.**
+- **Pricing sits behind `PricingPolicy`,** so seasonal rates are a new class registered in place of `FlatNightlyRatePricing`. The booking code, URIs and DTOs don't change.
+- **The response already lists one rate per night,** so clients see different numbers in the same shape. Under the usual API-evolution rules that is not a breaking change and needs no new version.
+- **Each booking's history stores the price it was given,** so introducing or changing rates never reprices an existing booking.
+- **`SeasonalPricingReadinessTest` shows it working:** it registers a stand-in weekend policy and the unchanged endpoint returns the new rates.
+
+**Why guest cancellation is the improvement.** It turns a phone call and a hard `DELETE`, which erases the booking, into a self-service action that:
+- frees the nights for sale again;
+- keeps the reason, time and price for disputes;
+- is safe to retry on a bad connection, because `PUT` is idempotent.
+
+It builds on the history the manager asked for, rather than adding something cosmetic.
+
+## 15. Tracing one request through the layers
+
+`POST /api/cabins/1/bookings` with `Idempotency-Key: K` and a valid body for 8 to 11 January 2027.
+
+| Step | Class | What happens | What this layer knows |
+| --- | --- | --- | --- |
+| 1 | `CabinBookingController.book` | Spring binds the path, the header and the body, and Bean Validation checks `CabinBookingRequest` (including `@CheckOutAfterCheckIn`). Invalid input stops here with `400`. | HTTP only |
+| 2 | `CabinBookingService.book` | Wraps the header in `IdempotencyKey` (blank or too long gives `400`) and the body in a `BookingIntent`. Takes the lock. | Rules, no HTTP |
+| 3 | `IdempotencyKeyRepository.findByKey` | **First time:** nothing found. **Retry:** finds {K, intent, booking 3}. | Storage only |
+| 4a | `CabinBookingService.replay` (retry) | The intents are equal, so it reads the `CREATED` event from `BookingHistoryService.findCreated` and rebuilds the original confirmation. **Nothing is written.** A different intent gives `422`. | Rules |
+| 4b | `CabinBookingService.createBooking` (first time) | Finds the cabin (`404` if missing), checks the date is not in the past and the guests fit (`400`), and checks for overlaps against `BookingRepository.findByCabinId` (`409`). Prices the stay with `PricingPolicy.quote`, saves with `BookingRepository.save`, appends `CREATED` with `BookingHistoryService.recordGuestBooking`, and stores {K, intent, id} with `IdempotencyKeyRepository.save`. | Rules |
+| 5 | `CabinBookingService.book` | Releases the lock and returns a `BookingOutcome` (a DTO plus a replayed flag). No entity leaves the service. | Rules |
+| 6 | `CabinBookingController.book` | Builds `Location: /api/bookings/3` and returns `201`, adding `Idempotent-Replayed: true` on a replay. | HTTP only |
+| Errors | `GlobalExceptionHandler` | Maps each exception to its status in the one shared `ApiError` shape. | HTTP only |
+
+**State after the first request:** booking 3 exists, its history has one `CREATED` event carrying key K and the price, and K maps to booking 3. **State after the retry: exactly the same.**
