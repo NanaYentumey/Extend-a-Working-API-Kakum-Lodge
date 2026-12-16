@@ -64,8 +64,8 @@ The manager wants a book-a-cabin feature that refuses overlapping dates clearly,
 - **Booking** (existing): `id`, `cabinId`, `checkIn`, `checkOut`, `guests`, `guestName`, `phone`. It is held in the active-bookings store that the front desk reads.
 - **Booking event** (new, append-only): one record per thing that happened to a booking.
   - Types: `CREATED`, `CHANGED`, `CANCELLED`, `DELETED`.
-  - Each event carries a sequence number, the time, a full snapshot of the booking, the price that applied, the idempotency key (for guest bookings) and the reason (for cancellations).
-  - Events are never updated or removed. The history of a booking is its events in order.
+  - Each event carries the time, a full snapshot of the booking, the price that applied, the idempotency key (for guest bookings) and the reason (for cancellations).
+  - Events are never updated or removed. The history of a booking is its events in the order they were recorded.
 - **Idempotency record** (new): the key, the request it was first used with, and the id of the booking it created.
 - **Cancellation** (new): a view over the `CANCELLED` event (reason and time).
 - **Stay period** (new value object): `checkIn` and `checkOut`, treated as the nights from `checkIn` up to but not including `checkOut`.
@@ -175,7 +175,7 @@ Two independent things therefore protect against duplicates: the key makes a ret
 | Layer | Knows | Does not know |
 | --- | --- | --- |
 | Controller (`CabinBookingController`, `CancellationController`, `BookingHistoryController`) | HTTP: paths, headers, status codes, `Location`, request and response DTOs | Business rules, storage, entities |
-| Service (`CabinBookingService`, `CancellationService`, `BookingService`, `PricingPolicy`) | Every rule: overlap, capacity, dates, retry safety, pricing, history, locking. It maps entities to DTOs. | HTTP |
+| Service (`CabinBookingService`, `CancellationService`, `BookingHistoryService`, `BookingService`, `PricingPolicy`) | Every rule: overlap, capacity, dates, retry safety, pricing, history, locking. It maps entities to DTOs. | HTTP |
 | Repository (`BookingRepository`, `CabinRepository`, `BookingHistoryRepository`, `IdempotencyKeyRepository`) | How to store and find records | Any rule |
 
 Dependencies are injected through constructors, exactly as the starter does.
@@ -213,9 +213,10 @@ The lodge will soon charge a nightly rate that depends on the dates. The design 
 
 - **Every existing endpoint keeps its status codes, request bodies and response bodies.** That is all of `/api/cabins/**`, plus `/api/bookings` and `/api/bookings/{id}`. The shipped `BookingApiTest` and `CabinApiTest` stay unmodified and green.
 - **Characterization tests pin current behaviour the shipped tests don't cover:**
-  - `POST /api/bookings` still accepts overlapping dates;
-  - malformed JSON still gets the same `400`;
-  - a deleted booking still returns `404`.
+  - `POST` and `PUT /api/bookings` still accept overlapping dates;
+  - malformed JSON, or an impossible date, still gets Spring Boot's default `400`;
+  - an unknown id on `PUT` or `DELETE /api/bookings/{id}` still returns `404`;
+  - deleting a cabin still leaves its bookings in place.
 - **The legacy `POST` and `PUT` still don't check overlaps.** A front-desk change can therefore still double-book. That is today's behaviour, and changing it would break the contract the front desk relies on. Guests should use the new endpoint.
 - **The error handler is extended with new mappings, never changed.** Errors only the new endpoints can raise, such as a malformed body on a new endpoint, are mapped to the existing error shape. The existing endpoints' errors don't change.
 
