@@ -21,15 +21,23 @@ Pricing sits behind one interface, ready for seasonal rates.
 
 ## Running it
 
-Needs JDK 21 and Maven.
+Needs JDK 21. The Maven Wrapper downloads the right Maven version on first use
+(use `mvnw.cmd` in Windows `cmd` or PowerShell).
 
 ```bash
-mvn spring-boot:run      # starts the API on http://localhost:8080
-mvn test                 # runs every test and writes target/site/jacoco/index.html
+./mvnw spring-boot:run   # starts the API on http://localhost:8080
 ```
 
 The API description is at `http://localhost:8080/swagger-ui.html`. The same description is
 committed as [`docs/openapi.json`](docs/openapi.json).
+
+## Running the tests
+
+```bash
+./mvnw test              # runs every test and writes target/site/jacoco/index.html
+```
+
+What the tests cover, and what they don't, is in [TESTING.md](TESTING.md).
 
 ### Try the retry safety
 
