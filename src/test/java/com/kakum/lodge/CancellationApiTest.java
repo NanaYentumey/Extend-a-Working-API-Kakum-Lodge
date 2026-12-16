@@ -131,7 +131,7 @@ class CancellationApiTest {
     void requiresAReason() throws Exception {
         cancel(1, "{\"reason\":\" \"}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields.reason").exists());
+                .andExpect(jsonPath("$.fields.reason").value("must not be blank"));
     }
 
     @Test
@@ -146,7 +146,7 @@ class CancellationApiTest {
     void rejectsABodyThatIsNotJson() throws Exception {
         cancel(1, "{\"reason\":")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields").isMap());
+                .andExpect(jsonPath("$.fields.body").value("must be a valid JSON object"));
     }
 
     @Test
