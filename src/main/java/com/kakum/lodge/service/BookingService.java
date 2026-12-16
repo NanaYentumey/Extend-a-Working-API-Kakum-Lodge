@@ -68,7 +68,7 @@ public class BookingService {
 
     private void checkRequest(BookingRequest r) {
         if (!cabins.existsById(r.cabinId())) {
-            throw new NotFoundException("Cabin " + r.cabinId() + " not found");
+            throw NotFoundException.cabin(r.cabinId());
         }
         if (!r.checkOut().isAfter(r.checkIn())) {
             throw new BadRequestException("Check-out must be after check-in");
@@ -76,6 +76,6 @@ public class BookingService {
     }
 
     private Booking find(Long id) {
-        return bookings.findById(id).orElseThrow(() -> new NotFoundException("Booking " + id + " not found"));
+        return bookings.findById(id).orElseThrow(() -> NotFoundException.booking(id));
     }
 }

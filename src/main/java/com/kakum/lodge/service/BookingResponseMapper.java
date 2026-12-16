@@ -24,17 +24,6 @@ public class BookingResponseMapper {
                 booking.getPhone());
     }
 
-    /** Returns a price night by night, or {@code null} when no price was recorded. */
-    public PriceResponse toPriceResponse(PriceQuote price) {
-        if (price == null) {
-            return null;
-        }
-        List<NightlyChargeResponse> charges = price.nightlyCharges().stream()
-                .map(charge -> new NightlyChargeResponse(charge.date(), charge.rate()))
-                .toList();
-        return new PriceResponse(charges, price.total());
-    }
-
     /** Returns one entry of a booking's history. */
     public BookingHistoryEntryResponse toHistoryEntry(BookingEvent event) {
         return new BookingHistoryEntryResponse(event.type().name(), event.occurredAt(),
@@ -59,5 +48,16 @@ public class BookingResponseMapper {
     public CancellationResponse toCancellation(BookingEvent cancelled) {
         return new CancellationResponse(cancelled.bookingId(), cancelled.reason(),
                 cancelled.occurredAt());
+    }
+
+    /** Returns a price night by night, or {@code null} when no price was recorded. */
+    private PriceResponse toPriceResponse(PriceQuote price) {
+        if (price == null) {
+            return null;
+        }
+        List<NightlyChargeResponse> charges = price.nightlyCharges().stream()
+                .map(charge -> new NightlyChargeResponse(charge.date(), charge.rate()))
+                .toList();
+        return new PriceResponse(charges, price.total());
     }
 }

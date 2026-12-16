@@ -111,7 +111,7 @@ public class BookingHistoryService {
     public List<BookingHistoryEntryResponse> historyOf(Long bookingId) {
         List<BookingEvent> recorded = events.findByBookingId(bookingId);
         if (recorded.isEmpty() && bookings.findById(bookingId).isEmpty()) {
-            throw new NotFoundException("Booking " + bookingId + " not found");
+            throw NotFoundException.booking(bookingId);
         }
         return recorded.stream().map(mapper::toHistoryEntry).toList();
     }
