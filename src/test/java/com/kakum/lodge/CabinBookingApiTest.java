@@ -252,7 +252,15 @@ class CabinBookingApiTest {
     void namesTheFieldWhenADateCannotBeRead() throws Exception {
         book(1, KEY, BOOKING.replace("2027-01-08", "2027-02-30"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields.checkIn").exists());
+                .andExpect(jsonPath("$.fields.checkIn")
+                        .value("must be a real date written as yyyy-MM-dd"));
+    }
+
+    @Test
+    void namesTheFieldWhenANumberIsGivenAsText() throws Exception {
+        book(1, KEY, BOOKING.replace("\"guests\":2", "\"guests\":\"two\""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.guests").value("has a value of the wrong type"));
     }
 
     @Test
