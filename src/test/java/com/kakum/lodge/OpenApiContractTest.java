@@ -1,5 +1,6 @@
 package com.kakum.lodge;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -93,6 +94,16 @@ class OpenApiContractTest {
     }
 
     @Test
+    void documentsTheGuestRequestsRequiredTextAsNonEmpty() throws Exception {
+        JsonNode schemas = served().path("components").path("schemas");
+
+        assertAll(
+                () -> assertEquals(1, minLength(schemas, "CabinBookingRequest", "guestName")),
+                () -> assertEquals(1, minLength(schemas, "CabinBookingRequest", "phone")),
+                () -> assertEquals(1, minLength(schemas, "CancellationRequest", "reason")));
+    }
+
+    @Test
     void thePublishedDescriptionMatchesTheApplication() throws Exception {
         JsonNode published = json.readTree(PUBLISHED_DESCRIPTION);
         JsonNode served = served();
@@ -101,6 +112,11 @@ class OpenApiContractTest {
                 "docs/openapi.json is out of date: regenerate it from /v3/api-docs");
         assertEquals(served.path("components"), published.path("components"),
                 "docs/openapi.json is out of date: regenerate it from /v3/api-docs");
+    }
+
+    /** Returns a property's documented minLength, or -1 if none is documented. */
+    private static int minLength(JsonNode schemas, String schema, String property) {
+        return schemas.path(schema).path("properties").path(property).path("minLength").asInt(-1);
     }
 
     private JsonNode served() throws Exception {
