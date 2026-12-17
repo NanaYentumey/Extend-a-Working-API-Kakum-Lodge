@@ -18,6 +18,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.exc.MismatchedInputException;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -31,7 +32,14 @@ public class GlobalExceptionHandler {
     /** The message of every 400 that lists the problem fields. */
     private static final String INVALID_REQUEST = "Invalid request";
 
+    private final Clock clock;
+
     public record ApiError(Instant timestamp, int status, String error, String message, Map<String, String> fields) {}
+
+    /** Creates the handler; errors are stamped with the same clock as the rest of the lodge. */
+    public GlobalExceptionHandler(Clock clock) {
+        this.clock = clock;
+    }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException ex) {
@@ -144,6 +152,7 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, Map<String, String> fields) {
         return ResponseEntity.status(status)
-                .body(new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, fields));
+                .body(new ApiError(Instant.now(clock), status.value(), status.getReasonPhrase(),
+                        message, fields));
     }
 }

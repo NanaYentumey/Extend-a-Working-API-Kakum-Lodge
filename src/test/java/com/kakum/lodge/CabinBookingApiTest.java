@@ -158,6 +158,13 @@ class CabinBookingApiTest {
     }
 
     @Test
+    void stampsAnErrorWithTheLodgeClock() throws Exception {
+        book(99, KEY, BOOKING)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.timestamp").value(FixedClockConfiguration.NOW.toString()));
+    }
+
+    @Test
     void requiresAnIdempotencyKey() throws Exception {
         book(1, null, BOOKING)
                 .andExpect(status().isBadRequest())

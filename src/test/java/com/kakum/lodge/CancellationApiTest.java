@@ -99,6 +99,15 @@ class CancellationApiTest {
     }
 
     @Test
+    void stampsAConflictWithTheLodgeClock() throws Exception {
+        cancel(1, REASON).andExpect(status().isCreated());
+
+        cancel(1, "{\"reason\":\"Found a cheaper place\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.timestamp").value(FixedClockConfiguration.NOW.toString()));
+    }
+
+    @Test
     void refusesToCancelOnceTheStayHasStarted() throws Exception {
         mockMvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
                         .content("""
