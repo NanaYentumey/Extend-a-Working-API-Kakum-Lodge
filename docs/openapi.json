@@ -172,7 +172,7 @@
           },
           "guestName": {
             "maxLength": 100,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           },
           "guests": {
@@ -182,7 +182,7 @@
           },
           "phone": {
             "maxLength": 30,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           }
         },
@@ -239,7 +239,7 @@
         "properties": {
           "reason": {
             "maxLength": 500,
-            "minLength": 0,
+            "minLength": 1,
             "type": "string"
           }
         },
