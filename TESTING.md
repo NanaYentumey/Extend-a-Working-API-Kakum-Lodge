@@ -10,7 +10,7 @@ What the tests prove about the book-a-cabin feature, and what they don't.
 
 This runs every test and writes a coverage report to `target/site/jacoco/index.html`.
 
-**Latest run:** 126 tests, all passing. JaCoCo measured **99.6% of lines (464/466)** and **100% of branches (90/90)** across the application code. The two uncovered lines are the starter's `LodgeApiApplication.main`, which tests never call.
+**Latest run:** 128 tests, all passing. JaCoCo measured **99.6% of lines (466/468)** and **100% of branches (90/90)** across the application code. The two uncovered lines are the starter's `LodgeApiApplication.main`, which tests never call.
 
 The 14 tests that shipped with the starter (`BookingApiTest`, `CabinApiTest`) are unmodified and still pass. Their output on the untouched starter is in [`docs/baseline-test-run.txt`](docs/baseline-test-run.txt).
 
@@ -37,7 +37,7 @@ The 14 tests that shipped with the starter (`BookingApiTest`, `CabinApiTest`) ar
 
 With the shared lock, all three pass. So each test detects the race it is meant to catch.
 
-**Repeatability:** "today" is fixed at 10 December 2026 by `FixedClockConfiguration`, so date rules and event times give the same results whenever the tests run.
+**Repeatability:** "today" is fixed at 10 December 2026 by `FixedClockConfiguration`, so date rules, event times and error timestamps give the same results whenever the tests run.
 
 ## What is not covered
 
